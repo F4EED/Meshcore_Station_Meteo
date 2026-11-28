@@ -28,7 +28,7 @@ static constexpr uint8_t kLppAltitude = 121;
 static constexpr uint8_t kLppGps = 136;
 
 // Groupe binaire, plage de développement MeshCore (FF00–FFFF).
-// Charge utile = LPP Cayenne. mto_now ajoute aussi un GRP_TXT de mesure.
+// Charge utile = LPP Cayenne. Seul ce GRP_DATA est émis, pas de GRP_TXT.
 static constexpr uint16_t kStmetDataType = 0xFF42;
 
 // Nom exact, figé. Minuscules, sans underscore, sans autre casse.
@@ -41,35 +41,59 @@ static constexpr uint16_t kStmetDataType = 0xFF42;
 static constexpr char kChannelName[] = "#germacrisepublic";
 static constexpr uint8_t kChannelAirHash = 0x81;
 
-// Région du nœud et portée du flood météo / mto_now. Plus fr-ara pour ce flux.
+// Annonce de présence, distincte des mesures. Canal hashtag #meteo :
+// secret 7ca4f9aad450fd2a87f308d7c4dd0b4d, hash d'air 0x78.
+// Dix minutes après l'allumage : advert flood limité à fr-ara, puis le
+// texte de présence sur ce canal, flood fr-ara lui aussi.
+static constexpr char kMeteoChannelName[] = "#meteo";
+static constexpr uint8_t kMeteoChannelAirHash = 0x78;
+static constexpr char kAraRegion[] = "fr-ara";
+static constexpr uint32_t kAraAdvertMs = 10u * 60u * 1000u;
+
+// Région du nœud. Chaque mesure part seulement en flood limité à fr-42.
 static constexpr char kRegionNode[] = "fr-42";
 static constexpr char kRegionFlood[] = "fr-42";
-static constexpr char kRegionParent[] = "fr";
-static constexpr char kMtoNow[] = "mto_now";
 
 // Nom du projet. L'image s'annonce ainsi à la commande ver.
 // Le nœud sur l'air reste kNodeName.
 static constexpr char kProjectName[] = "Meshcore_Station_Meteo";
-static constexpr char kFirmwareVersion[] = "Meshcore_Station_Meteo-0.0.1";
+static constexpr char kFirmwareVersion[] = "st_meteo_V3.0";
 
-static constexpr char kNodeName[] = "F4EED-Meteo";
+static constexpr char kNodeName[] = "St Met GMC1 gest. crise";
 
-// 1er janvier 2024 UTC. En dessous, l'horloge n'est pas utilisable pour les créneaux.
-static constexpr uint32_t kMinValidUnix = 1704067200u;
+// 1er janvier 2026 UTC. En dessous, l'horloge n'a pas été réglée : l'horloge
+// volatile de MeshCore démarre en mai 2024 et ne doit pas passer pour l'heure réelle.
+static constexpr uint32_t kMinValidUnix = 1767225600u;
 
-static constexpr uint32_t kSlotFloorS = 60;
-static constexpr uint32_t kShockIntervalS = 300;
-static constexpr uint32_t kOutOfRangeIntervalS = 3600;
-static constexpr uint32_t kNoClockIntervalS = 21600;
-static constexpr int kSlotHours[3] = {6, 12, 18};
+static constexpr uint32_t kGpsChaseMs = 20u * 60u * 1000u;
+// Bluetooth compagnon, le temps de laisser l'appli Android pousser l'heure.
+static constexpr uint32_t kBleClockWindowMs = 10u * 60u * 1000u;
+static constexpr uint32_t kBleClockPin = 123456;
+// Annonce au démarrage : flood fr-42 à 1 min.
+// L'annonce fr-ara / #meteo part à part, à kAraAdvertMs.
+static constexpr uint32_t kBootAdvertMs = 60u * 1000u;
+// Le capteur est relu toutes les 60 s (SENSOR_READ_INTERVAL_SECS dans
+// platformio.ini). Un échantillon « frais » (IAQ, cadence, séries) n'est pris
+// qu'au bout de kSamplePeriodS.
+// STATION_TEST_TX (phases d'essai) : un envoi radio toutes les
+// STATION_TEST_INTERVAL_S secondes, et un échantillon frais au même rythme.
+#ifndef STATION_TEST_INTERVAL_S
+#define STATION_TEST_INTERVAL_S 1800
+#endif
+#if defined(STATION_TEST_TX)
+static constexpr uint32_t kSamplePeriodS = STATION_TEST_INTERVAL_S;
+#else
+static constexpr uint32_t kSamplePeriodS = 300;
+#endif
 
-static constexpr float kShockTempC = 3.f;
-static constexpr float kShockRh = 15.f;
-static constexpr float kShockPressureHpa = 5.f;
-static constexpr float kShockGasRel = 0.30f;
-static constexpr float kShockIaq = 50.f;
-static constexpr float kShockEco2Ppm = 200.f;
-static constexpr float kShockIndex = 25.f;
-
-static constexpr uint32_t kGpsChaseMs = 8u * 60u * 1000u;
-static constexpr uint32_t kSamplePeriodS = 60;
+// Affecte value à dst et renvoie true seulement si la valeur change.
+// Sert à n'écrire les réglages en flash que s'ils ont vraiment changé.
+template <typename T, typename U>
+inline bool assignIfChanged(T& dst, U value) {
+  T next = static_cast<T>(value);
+  if (dst == next) {
+    return false;
+  }
+  dst = next;
+  return true;
+}

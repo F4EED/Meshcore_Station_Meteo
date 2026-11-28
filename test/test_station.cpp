@@ -1,5 +1,6 @@
 #include "CivilTime.h"
 #include "DerivedIndices.h"
+#include "GpsFix.h"
 #include "IaqScore.h"
 #include "LppEncoder.h"
 #include "MeteoText.h"
@@ -218,6 +219,74 @@ static void testBands() {
   expectNear(bandOf(parsed, BandId::Gas).high, 1.0e7f, 1.f, "gaz high");
   expect(!parseBandLine("temp 1 2", &parsed), "ligne courte");
   expect(parseBandLine("# commentaire", &parsed), "commentaire");
+  expect(parseBandLine("pressure 930 897 957 877 907 947 967", &parsed), "bande pression altitude");
+  expect(bandOf(parsed, BandId::Pressure).low == 897.f && bandOf(parsed, BandId::Pressure).very_high == 967.f, "valeurs pression");
+  expect(parseBandLine("temp 15.5 -10.25 40 -20 0 35 45", &parsed), "décimaux et négatifs");
+  expect(bandOf(parsed, BandId::Temp).low == -10.25f, "décimal négatif lu");
+  expect(!parseBandLine("temp 15 -10 40 -20 0 35", &parsed), "six nombres seulement");
+  expect(!parseBandLine("inconnu 1 2 3 4 5 6 7", &parsed), "nom de bande inconnu");
+  expect(!parseBandLine("temp 15 abc 40 -20 0 35 45", &parsed), "nombre invalide");
+  {
+    StationBands before = parsed;
+    expect(!parseBandLine("pressure 930 957 897 877 907 947 967", &parsed), "low > high refusé");
+    expect(!parseBandLine("pressure 930 897 897 877 897 897 967", &parsed), "low = high refusé");
+    expect(!parseBandLine("temp 15 -10 40 -5 0 35 45", &parsed), "veryLow > low refusé");
+    expect(!parseBandLine("temp 15 -10 40 -20 0 35 39", &parsed), "veryHigh < high refusé");
+    expect(!parseBandLine("temp 15 -10 40 -20 36 35 45", &parsed), "warnLow > warnHigh refusé");
+    expect(!parseBandLine("temp 15 -10 40 -20 0 35 inf", &parsed), "infini refusé");
+    expect(!parseBandLine("temp nan -10 40 -20 0 35 45", &parsed), "NaN refusé");
+    expect(memcmp(&before, &parsed, sizeof(before)) == 0, "bande inchangée après refus");
+  }
+  {
+    StationBands d = defaultBands();
+    for (int i = 0; i < static_cast<int>(BandId::Count); ++i) {
+      expect(bandIsValid(d.band[i]), "bandes d'usine cohérentes");
+    }
+  }
+  {
+    long ts = static_cast<long>(kMinValidUnix) + 1000;
+    expect(gpsSampleGood(true, 7, 45390000, 4285000, ts), "fix bon");
+    expect(!gpsSampleGood(false, 7, 45390000, 4285000, ts), "fix non valide");
+    expect(!gpsSampleGood(true, 3, 45390000, 4285000, ts), "pas assez de satellites");
+    expect(!gpsSampleGood(true, 7, 0, 0, ts), "position nulle");
+    expect(!gpsSampleGood(true, 7, 45390000, 4285000, 946684800L), "date de 2000 refusée");
+    expect(!gpsSampleGood(true, 7, 45390000, 4285000, 1715770351L), "horloge volatile de 2024 refusée");
+    GpsGate gate;
+    expect(!gate.step(true, 1000), "début de série");
+    expect(!gate.step(true, 3999), "série trop courte");
+    expect(gate.step(true, 4000), "série de 3 s stable");
+    expect(!gate.step(false, 4500), "série coupée");
+    expect(!gate.step(true, 5000), "série repart");
+    expect(!gate.step(true, 7999), "encore trop court après coupure");
+    expect(gate.step(true, 8000), "stable de nouveau");
+    expect(metersBetween(45.39, 4.285, 45.39, 4.285) < 0.01, "distance nulle");
+    double d = metersBetween(45.39, 4.285, 45.391, 4.285);
+    expect(d > 105.0 && d < 117.0, "0,001 degré de latitude : environ 111 m");
+    expect(shouldSavePosition(false, false, 0, 0, 45.39, 4.285), "première position : on enregistre");
+    expect(!shouldSavePosition(true, true, 45.0, 4.0, 45.39, 4.285), "position manuelle jamais écrasée");
+    expect(!shouldSavePosition(false, true, 45.39, 4.285, 45.3901, 4.2851), "déplacement minime : on garde");
+    expect(shouldSavePosition(false, true, 45.39, 4.285, 45.41, 4.285), "station déplacée : on met à jour");
+    expect(franceCivil(1715770351u).valid == false, "horloge volatile non valide");
+  }
+  {
+    StationBands f = factoryBands();
+    for (int i = 0; i < static_cast<int>(BandId::Count); ++i) {
+      expect(bandIsValid(f.band[i]), "bandes de départ cohérentes");
+    }
+#ifdef STATION_PRESSURE_BAND
+    expect(bandOf(f, BandId::Pressure).low == 897.f && bandOf(f, BandId::Pressure).very_high == 967.f, "pression de la station");
+#else
+    expect(bandOf(f, BandId::Pressure).low == 980.f, "sans réglage : pression d'usine");
+#endif
+    expect(bandOf(f, BandId::Temp).low == -10.f, "les autres bandes restent d'usine");
+  }
+  {
+    int v = 5;
+    expect(!assignIfChanged(v, 5), "assignIfChanged identique");
+    expect(assignIfChanged(v, 6) && v == 6, "assignIfChanged différent");
+    float f = 869.618f;
+    expect(!assignIfChanged(f, 869.618), "assignIfChanged flottant identique");
+  }
 }
 
 static uint32_t rotr32(uint32_t x, uint32_t n) {
@@ -291,7 +360,7 @@ static void sha256_short(const uint8_t* msg, size_t len, uint8_t out[32]) {
   }
 }
 
-static void testMtoTrigger() {
+static void testChannelHash() {
   uint8_t dig[32];
   sha256_short(reinterpret_cast<const uint8_t*>(""), 0, dig);
   expect(dig[0] == 0xe3 && dig[1] == 0xb0 && dig[31] == 0x55, "sha256 vide");
@@ -311,32 +380,6 @@ static void testMtoTrigger() {
   sha256_short(reinterpret_cast<const uint8_t*>(region), strlen(region), dig);
   expect(dig[0] == 0xe7 && dig[1] == 0x89 && dig[2] == 0x8e && dig[3] == 0x6d, "clé fr-42");
 
-  uint8_t pkt[40];
-  memset(pkt, 0, sizeof(pkt));
-  pkt[0] = 1;
-  pkt[4] = 0;
-  memcpy(pkt + 5, "Pager: mto_now", 14);
-  expect(grpTxtRequestsCommand(pkt, 32, kMtoNow), "grp 1.18 paddé");
-  pkt[4] = 1;
-  expect(grpTxtRequestsCommand(pkt, 19, kMtoNow), "grp essai 1");
-  pkt[4] = static_cast<uint8_t>(3 << 2);
-  memcpy(pkt + 5, "mto_now", 7);
-  expect(grpTxtRequestsCommand(pkt, 12, kMtoNow), "grp cli");
-  memset(pkt, 0, sizeof(pkt));
-  memcpy(pkt + 4, "Radio: mto_now", 14);
-  expect(grpTxtRequestsCommand(pkt, 18, kMtoNow), "grp sans type");
-  memset(pkt, 0, sizeof(pkt));
-  memcpy(pkt + 4, "mto_now", 7);
-  expect(grpTxtRequestsCommand(pkt, 11, kMtoNow), "commande collée au timestamp");
-  memset(pkt, 0, sizeof(pkt));
-  pkt[4] = 0;
-  memcpy(pkt + 5, "bonjour", 7);
-  expect(!grpTxtRequestsCommand(pkt, 12, kMtoNow), "autre texte");
-  memcpy(pkt + 5, "mto_nowhere", 11);
-  expect(!grpTxtRequestsCommand(pkt, 16, kMtoNow), "mot plus long");
-  expect(!grpTxtRequestsCommand(pkt, 4, kMtoNow), "trop court");
-  expect(containsCommand("MTO_NOW", kMtoNow), "casse libre");
-
   DutyPlan both = planDutyTx(5000, 1000, 2000, true);
   expect(both.send_data && both.send_text, "budget pour les deux");
   DutyPlan data_only = planDutyTx(2500, 1000, 2000, true);
@@ -345,34 +388,21 @@ static void testMtoTrigger() {
   expect(!none.send_data && !none.send_text, "budget trop juste");
   DutyPlan no_text = planDutyTx(1000, 1000, 50, false);
   expect(no_text.send_data && !no_text.send_text, "sans demande de texte");
-
-  DutyPlan reply_empty = planReplyTx(false);
-  expect(!reply_empty.send_data && reply_empty.send_text, "mto sans mesure envoie le texte");
-  DutyPlan reply_full = planReplyTx(true);
-  expect(reply_full.send_data && reply_full.send_text, "mto avec mesure envoie les deux");
-
-  expect(hearScopeOf(false, true, 0x1111, 0x2222, 0x3333) == HearScope::Fr42, "direct reste fr-42");
-  expect(hearScopeOf(true, false, 0, 0x2222, 0x3333) == HearScope::Open, "flood sans transport");
-  expect(hearScopeOf(true, true, 0, 0x2222, 0x3333) == HearScope::Open, "code zero");
-  expect(hearScopeOf(true, true, 0x2222, 0x2222, 0x3333) == HearScope::Fr42, "code fr-42");
-  expect(hearScopeOf(true, true, 0x3333, 0x2222, 0x3333) == HearScope::Fr, "code fr");
-  expect(hearScopeOf(true, true, 0x4444, 0x2222, 0x3333) == HearScope::Other, "autre region");
-  expect(replyAlsoOnParent(HearScope::Fr) && replyAlsoOnParent(HearScope::Other), "renvoi aussi sur fr");
-  expect(!replyAlsoOnParent(HearScope::Fr42) && !replyAlsoOpen(HearScope::Fr42), "fr-42 seul si deja fr-42");
-  expect(replyAlsoOpen(HearScope::Open), "renvoi aussi sans code");
 }
 
 static void testChannel() {
   expect(strcmp(kProjectName, "Meshcore_Station_Meteo") == 0, "nom du projet");
-  expect(strcmp(kFirmwareVersion, "Meshcore_Station_Meteo-0.0.1") == 0, "version d'image");
+  expect(strcmp(kFirmwareVersion, "st_meteo_V3.0") == 0, "version d'image");
   expect(strcmp(kChannelName, "#germacrisepublic") == 0, "nom de canal");
   expect(strchr(kChannelName, '_') == nullptr, "pas d'underscore");
   expectEq(kStmetDataType, 0xFF42, "type groupe");
   expect(strcmp(kRegionNode, "fr-42") == 0 && strcmp(kRegionFlood, "fr-42") == 0, "flood fr-42");
-  expect(containsCommand("mto_now", kMtoNow), "commande seule");
-  expect(containsCommand("Pager: mto_now", kMtoNow), "préfixe compagnon");
-  expect(!containsCommand("mto_nowish", kMtoNow), "pas un préfixe plus long");
-  expect(!containsCommand("xmto_now", kMtoNow), "pas collé à gauche");
+  char boot[64];
+  int bn = formatBootText(kNodeName, boot, sizeof(boot));
+  expect(bn > 0 && strstr(boot, kNodeName) != nullptr, "message de démarrage avec le nom");
+  expect(strstr(boot, "Station météo") != nullptr && strstr(boot, "allumée") != nullptr, "texte de démarrage");
+  char tiny[8];
+  expect(formatBootText(kNodeName, tiny, sizeof(tiny)) == -1, "texte trop long refusé");
   WeatherSample sample = emptySample();
   sample.temp_c = presentReading(15.f);
   sample.rh = presentReading(55.f);
@@ -382,7 +412,6 @@ static void testChannel() {
   expect(n > 0, "ligne météo");
   expect(strstr(line, "rosée ") != nullptr && strstr(line, "ressenti ") != nullptr, "rosée et ressenti");
   expect(strstr(line, "gel ") != nullptr && strstr(line, "feu ") != nullptr, "indices");
-  expect(strstr(line, kMtoNow) == nullptr, "la réponse ne redemande pas");
 }
 
 int main() {
@@ -391,7 +420,7 @@ int main() {
   testCadence();
   testLpp();
   testBands();
-  testMtoTrigger();
+  testChannelHash();
   testChannel();
   if (failures) {
     fprintf(stderr, "%d échec(s)\n", failures);

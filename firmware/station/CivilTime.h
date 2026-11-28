@@ -33,15 +33,3 @@ inline CivilClock franceCivil(uint32_t unix_utc) {
   c.valid = true;
   return c;
 }
-
-// Secondes jusqu'au prochain 06:00, 12:00 ou 18:00. À l'heure pile, le créneau suivant.
-inline uint32_t secondsUntilNextSlot(int hour, int minute, int second) {
-  const int now = hour * 3600 + minute * 60 + second;
-  for (int i = 0; i < 3; ++i) {
-    const int slot = kSlotHours[i] * 3600;
-    if (slot > now) {
-      return static_cast<uint32_t>(slot - now);
-    }
-  }
-  return static_cast<uint32_t>((24 * 3600 - now) + kSlotHours[0] * 3600);
-}

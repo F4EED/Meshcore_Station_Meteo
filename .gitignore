@@ -1,2 +1,9 @@
 build/
 .pio/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.gradle/
+local.properties
+*.apk
+*.apk.sha1
