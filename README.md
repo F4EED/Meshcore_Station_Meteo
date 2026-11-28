@@ -237,14 +237,14 @@ Avant de conclure que la station est en service : antenne en place, BME688 vu su
 
 ## Appli web
 
-Le client web de la station est le dossier `web/` de ce dépôt, dès que sa branche est réunie à `main`. Les scripts sont détaillés dans [web/README.md](web/README.md). Le dialogue entre le navigateur et la carte, le rythme radio et le format `0xFF42` sont dans ce README. Ce bloc est celui que le travail sur l’appli met à jour.
+Le client web de la station est le dossier `web/` de ce dépôt, version **0.0.1**. Les scripts sont détaillés dans [web/README.md](web/README.md). Le dialogue entre le navigateur et la carte est décrit dans [docs/lien-local.md](docs/lien-local.md).
 
 L’interface est en français. Cette page est servie par le PC. Les courbes nomades sont dans la section suivante : l’historique reste dans le téléphone.
 
 | Page | Rôle |
 | --- | --- |
-| Météo | Température, humidité, pression, gaz, IAQ, eCO2, batterie, point de rosée, ressenti, indices gel/verglas et incendie |
-| Connexions | USB, Bluetooth, HTTP, ou une démonstration sans radio |
+| Météo | Mesures de la station reçues par le compagnon : température, humidité, pression, gaz, IAQ, eCO2, batterie, point de rosée, ressenti, indices gel/verglas et incendie |
+| Connexions | USB, Bluetooth, HTTP, ou une démonstration sans radio. Le port USB proposé inclut le compagnon Espressif `0x303A` / PID `0x1001`, pas seulement Seeed `0x2886`. Sur un compagnon, la page n’affiche pas la télémétrie locale du dongle |
 | Réglages | Nom du canal hashtag, secret dérivé du nom, région par défaut, onglet Configuration pour les bandes et les indices |
 
 Réglage d’usine du canal dans l’appli : **#germacrisepublic**, secret hashtag `81f937fdec56c4005a9f78c05f723d05`, hash `0x81`, région **fr-42**. Le champ clé du client web, s’il reste vide, envoie encore seize octets à zéro : il faut y mettre ce secret pour déchiffrer les mesures. Le nom ne change pas.
