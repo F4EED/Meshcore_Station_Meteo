@@ -266,6 +266,14 @@ Le dossier `meshcore-open` est une copie de [meshcore-open](https://github.com/z
 
 **MC-Conf_MTO** (`station-reglages`, identifiant `com.meshcore.station_reglages`, version `1.1.0+2`) est une seconde appli. Elle ne touche pas aux courbes. Le numéro est sous le titre. Une recherche liste les annonces vues. Une fois reliée, l’écran ne garde que cette station (nom Bluetooth et adresse) et la réponse de `ver`. Elle lit les valeurs actuelles, peut prendre la position GPS du téléphone, garder une copie des réglages sur le téléphone et la rappeler. Déconnecter ferme le lien GATT pour rendre la carte visible à nouveau. Le détail est dans [station-reglages/README.md](station-reglages/README.md).
 
+Meteo-MC, ses courbes, et MC-Conf_MTO reliée à la station :
+
+<p>
+<img src="docs/ecrans/meteo-mc.png" alt="Meteo-MC : la station dans les contacts" width="240">
+<img src="docs/ecrans/meteo-mc-courbes.png" alt="Meteo-MC : courbes de température et d’humidité" width="240">
+<img src="docs/ecrans/mc-conf.png" alt="MC-Conf_MTO reliée à la station" width="240">
+</p>
+
 ```bash
 cd meshcore-open
 flutter pub get
