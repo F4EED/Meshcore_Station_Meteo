@@ -1,6 +1,6 @@
 # Compagnon e-ink Heltec Vision Master E290
 
-Version : **`e290_meteo_V0.0.1`** (`FIRMWARE_VERSION`, `firmware/companion/platformio.ini`), build `29 Nov 2026`, pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1). **Non testée sur carte** dans cette version publiée (voir [État](#état)).
+Version : **`e290_meteo_V0.0.1`** (`FIRMWARE_VERSION`, `firmware/companion/platformio.ini`), build `29 Nov 2026`, release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), essayée sur la carte le 29 novembre 2026 avec les deux applis (voir [État](#état)).
 
 `firmware/companion/` est un compagnon Bluetooth MeshCore pour la [Heltec Vision Master E290](https://heltec.org/project/vision-master-e290) (ESP32-S3, SX1262, dalle e-ink 296×128). Le téléphone s’y connecte comme à n’importe quel compagnon. L’écran suit la station météo.
 
@@ -70,4 +70,24 @@ Après le flash, envoyer l’heure du téléphone (MC-Conf E290) : la trame mét
 
 ## État
 
-Le 29 novembre 2026 à 14:02 (heure de Paris), l’agent Cursor « Firmware Heltec E290 » a flashé sur la carte une image compilée à partir des mêmes sources (code identique ; elle ne diffère de l’image publiée que par l’heure de compilation et les empreintes embarquées, 69 octets). Le test de connexion Bluetooth avec MC-Conf E290 était encore en cours. L’image publiée n’a pas été flashée ni vérifiée sur la carte. Les tests PC (`test_companion`) n’ont pas pu tourner sur le poste Windows (pas de `g++`).
+Le 29 novembre 2026 à 14:02 (heure de Paris), l’agent Cursor « Firmware Heltec E290 » a flashé sur la carte une image compilée à partir des mêmes sources (code identique ; elle ne diffère de l’image publiée que par l’heure de compilation et les empreintes embarquées, 69 octets). Les tests PC (`test_companion`) n’ont pas pu tourner sur le poste Windows (pas de `g++`).
+
+Le soir même, cette image a été essayée avec le téléphone (Core X4, Android 10) :
+
+- **MC-Conf E290 1.0.0**, vers 20:23 : liaison, `ver` → `e290_meteo_V0.0.1 (Build: 29 Nov 2026)`, horloge lue, bascule Simple → Complet → Simple acceptée.
+- **MC-Conf_MTO 1.2.0**, vers 20:28 : « Compagnon relié. L’écran se règle ici. », section Écran seule.
+- Le carnet `/meteo.book` lu sur la carte suivait `St Met GMC1 gest. crise` (dernier relevé à 19:26, courbe sur 12 h).
+
+La release est passée de pré-release à release normale après cet essai.
+
+Une seule appli tient la liaison Bluetooth à la fois : si Meteo-MC est relié au compagnon, les applis de réglage ne le voient pas (« Une liaison déjà ouverte la masque »).
+
+### Mode téléchargement qui ne s’efface pas
+
+Le toucher USB à 1200 bauds sur le port du firmware met le bit `FORCE_DOWNLOAD_BOOT` du registre `RTC_CNTL_OPTION1` (`0x6000812C`). La carte reste alors en mode téléchargement ROM (autre port COM, USB `303A:1001`), même après un reset. Le 29 novembre, elle y est même retombée seule plus tard dans la soirée. Ni Reset, ni `--after hard_reset`, ni la commande `run` ne la font repartir. Il faut effacer le bit, puis faire un reset :
+
+```bash
+esptool.py --chip esp32s3 --port COMx --before no_reset --after hard_reset --no-stub write_mem 0x6000812C 0 0x1
+```
+
+Le firmware revient alors sur son port habituel (USB `303A:0002`).

@@ -37,7 +37,7 @@ Tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag
 
 ## Compagnon `e290_meteo_V0.0.1` — 29 novembre 2026
 
-Pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), **non testée sur carte**. Détail : [docs/compagnon-e290.md](docs/compagnon-e290.md).
+Release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), passée de pré-release à release normale le 29 novembre 2026 après l’essai du soir sur la carte (`st_meteo_V3.1` reste Latest). Détail : [docs/compagnon-e290.md](docs/compagnon-e290.md).
 
 - Premier versionnement du compagnon Bluetooth e-ink pour la Heltec Vision Master E290, développé sur GMC-Poste-maitre par l’agent Cursor « Firmware Heltec E290 » (checkout `C:\Apps\Meshcore_Station_Meteo_3`, jamais commité jusqu’ici) : `firmware/companion/`, `firmware/patches/companion-meteo.patch`, `scripts/build-companion.sh`, `test/test_companion.cpp`.
 - Radio de la station verrouillée au démarrage, canal `#germacrisepublic` inscrit s’il manque, Bluetooth 10 min (`123456`), aucune émission MeshCore, écran simple (T, HR, P, rosée, ressenti avec flèches) ou complet (courbe 12 h).
@@ -45,6 +45,8 @@ Pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo
 - `build-companion.sh` produit maintenant aussi l’image complète (`esptool merge_bin`) et copie les deux images dans `firmware/releases/`.
 - L’image flashée sur la carte le 29 novembre à 14:02 vient des mêmes sources ; elle ne diffère que par l’heure de compilation et les empreintes embarquées.
 - L’appli MC-Conf E290 est versionnée à part (voir ci-dessus).
+- Essai du soir sur la carte (image de 14:02), avec le téléphone : MC-Conf E290 1.0.0 vers 20:23 (liaison, `ver` → `e290_meteo_V0.0.1 (Build: 29 Nov 2026)`, horloge, bascule Simple / Complet) et MC-Conf_MTO 1.2.0 vers 20:28 (section Écran). Le carnet `/meteo.book` lu sur la carte suivait bien `St Met GMC1 gest. crise`.
+- À savoir : le toucher USB à 1200 bauds met le bit `FORCE_DOWNLOAD_BOOT` (`RTC_CNTL_OPTION1`, `0x6000812C`). Ce bit ne s’efface pas toujours, et la carte reste ou retombe en mode téléchargement ROM. Retour au firmware : `esptool.py --chip esp32s3 --port COMx --before no_reset --after hard_reset --no-stub write_mem 0x6000812C 0 0x1`.
 
 ## MC-Conf_MTO 1.1.1+3 — 29 novembre 2026
 
