@@ -14,6 +14,17 @@ Tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag
 - Commentaire de `kStmetDataType` corrigé : la station envoie aussi des `GRP_TXT` (démarrage, `#meteo`, ligne d'essai).
 - Mode essai (`STATION_TEST_TX=1`, 30 min) et `lockRadio()` inchangés, par choix.
 
+## Compagnon `e290_meteo_V0.0.1` — 29 novembre 2026
+
+Pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), **non testée sur carte**. Détail : [docs/compagnon-e290.md](docs/compagnon-e290.md).
+
+- Premier versionnement du compagnon Bluetooth e-ink pour la Heltec Vision Master E290, développé sur GMC-Poste-maitre par l’agent Cursor « Firmware Heltec E290 » (checkout `C:\Apps\Meshcore_Station_Meteo_3`, jamais commité jusqu’ici) : `firmware/companion/`, `firmware/patches/companion-meteo.patch`, `scripts/build-companion.sh`, `test/test_companion.cpp`.
+- Radio de la station verrouillée au démarrage, canal `#germacrisepublic` inscrit s’il manque, Bluetooth 10 min (`123456`), aucune émission MeshCore, écran simple (T, HR, P, rosée, ressenti avec flèches) ou complet (courbe 12 h).
+- Images compilées sous Windows depuis `main` (PlatformIO 6.1.19, MeshCore `81dbae59`) : `e290_meteo_V0.0.1-complet.bin` (0x0), 1 342 624 octets, SHA-256 `7676848f7112ed01b993dfb7746f4f551c4f1b21b4c8e9e676ae2bd21219ed12` ; `e290_meteo_V0.0.1.bin` (0x10000), 1 277 088 octets, SHA-256 `bc11cc4482685ad1bd9c1cc92e2cd26e46ba461ad242a92642eb1d4c2c4b02b2`.
+- `build-companion.sh` produit maintenant aussi l’image complète (`esptool merge_bin`) et copie les deux images dans `firmware/releases/`.
+- L’image flashée sur la carte le 29 novembre à 14:02 vient des mêmes sources ; elle ne diffère que par l’heure de compilation et les empreintes embarquées.
+- L’appli MC-Conf E290 (`e290-reglages`, 1.0.0+1) n’est pas encore versionnée.
+
 ## MC-Conf_MTO 1.1.1+3 — 29 novembre 2026
 
 Tag [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1).

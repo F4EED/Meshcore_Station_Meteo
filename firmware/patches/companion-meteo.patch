@@ -1,0 +1,348 @@
+diff --git a/examples/companion_radio/MyMesh.cpp b/examples/companion_radio/MyMesh.cpp
+index f32ea67a..d5f1da78 100644
+--- a/examples/companion_radio/MyMesh.cpp
++++ b/examples/companion_radio/MyMesh.cpp
+@@ -1,4 +1,7 @@
+ #include "MyMesh.h"
++#ifdef COMPANION_METEO
++#include "MeteoUi.h"
++#endif
+ 
+ #include <Arduino.h> // needed for PlatformIO
+ #ifdef ENABLE_WIFI_INTERFACE
+@@ -1122,6 +1125,11 @@ void MyMesh::handleCmdFrame(size_t len) {
+     text[tlen] = 0; // ensure null
+ 
+     reply_buf[0] = 0;
++#ifdef COMPANION_METEO
++    if (meteoHandleCli(text, reply_buf)) {
++      // L'appli Android choisit l'écran : affiche, affiche large, affiche complet.
++    } else
++#endif
+     if (!handleCommand(text, 0, reply_buf)) {
+       strcat(reply_buf, "Unknown command");   // reply_buf may have cmd prefix from 'text'
+     }
+@@ -2434,6 +2442,9 @@ void MyMesh::loop() {
+ }
+ 
+ bool MyMesh::advert() {
++#ifdef COMPANION_METEO
++  return false;
++#endif
+   mesh::Packet* pkt;
+   if (_prefs.advert_loc_policy == ADVERT_LOC_NONE) {
+     pkt = createSelfAdvert(_prefs.node_name);
+diff --git a/examples/companion_radio/MyMesh.h b/examples/companion_radio/MyMesh.h
+index 944790df..5e755eca 100644
+--- a/examples/companion_radio/MyMesh.h
++++ b/examples/companion_radio/MyMesh.h
+@@ -201,6 +201,8 @@ public:
+     _prefs.clearDirty();
+   }
+ 
++  void persistChannels() { saveChannels(); }
++
+ #if ENV_INCLUDE_GPS == 1
+   void applyGpsPrefs() {
+     sensors.setSettingValue("gps", _prefs.gps_enabled ? "1" : "0");
+diff --git a/examples/companion_radio/main.cpp b/examples/companion_radio/main.cpp
+index 839d4958..385630bd 100644
+--- a/examples/companion_radio/main.cpp
++++ b/examples/companion_radio/main.cpp
+@@ -1,6 +1,9 @@
+ #include <Arduino.h>   // needed for PlatformIO
+ #include <Mesh.h>
+ #include "MyMesh.h"
++#ifdef COMPANION_METEO
++#include "MeteoUi.h"
++#endif
+ 
+ // Believe it or not, this std C function is busted on some platforms!
+ static uint32_t _atoi(const char* sp) {
+@@ -132,7 +135,14 @@ void halt() {
+   bool wifi_enabled = false;   // set at boot from prefs; false also when the effective SSID is blank
+ #endif
+ 
++#ifdef COMPANION_METEO
++static uint32_t meteo_ble_started_ms = 0;
++#endif
++
+ void setup() {
++#ifdef COMPANION_METEO
++  meteoPreparePower();
++#endif
+   Serial.begin(115200);
+   board.begin();
+ 
+@@ -144,6 +154,14 @@ void setup() {
+   DisplayDriver* disp = NULL;
+   if (display.begin()) {
+     disp = &display;
++  }
++#endif
++
++#ifdef COMPANION_METEO
++  meteoBootNote("Radio");
++#else
++#ifdef DISPLAY_CLASS
++  if (disp != NULL) {
+     disp->startFrame();
+   #ifdef ST7789
+     disp->setTextSize(2);
+@@ -151,9 +169,15 @@ void setup() {
+     disp->drawTextCentered(disp->width() / 2, 28, "Loading...");
+     disp->endFrame();
+   }
++#endif
+ #endif
+ 
+-  if (!radio_init()) { halt(); }
++  if (!radio_init()) {
++#ifdef COMPANION_METEO
++    meteoBootNote("Radio HS");
++#endif
++    halt();
++  }
+ 
+   fast_rng.begin(radio_driver.getRngSeed());
+ 
+@@ -178,6 +202,9 @@ void setup() {
+   store.begin();
+   the_mesh.begin();
+ #elif defined(ESP32)
++#ifdef COMPANION_METEO
++  meteoBootNote("Memoire");
++#endif
+   SPIFFS.begin(true);
+   store.begin();
+   the_mesh.begin();
+@@ -185,7 +212,20 @@ void setup() {
+   #error "need to define filesystem"
+ #endif
+ 
++#ifdef COMPANION_METEO
++  meteoBootNote("Reglages");
++  meteoApplyStationRadio(the_mesh);
++  meteoBootNote("Bluetooth");
++#endif
++
+ #ifdef BLE_PIN_CODE // 123456 by default
++#ifdef COMPANION_METEO
++  the_mesh.setBLEPin(BLE_PIN_CODE);
++  if (the_mesh.getNodePrefs()->ble_pin != BLE_PIN_CODE) {
++    the_mesh.getNodePrefs()->ble_pin = BLE_PIN_CODE;
++    the_mesh.savePrefs();
++  }
++#else
+   if (the_mesh.getNodePrefs()->ble_pin == 0) {
+ #ifdef DISPLAY_CLASS
+     if (disp != NULL && BLE_PIN_CODE == 123456) {
+@@ -200,6 +240,7 @@ void setup() {
+   } else {
+     the_mesh.setBLEPin(the_mesh.getNodePrefs()->ble_pin);
+   }
++#endif
+ #else
+   the_mesh.setBLEPin(0);
+ #endif
+@@ -208,6 +249,9 @@ void setup() {
+ #if defined(BLE_PIN_CODE)
+   bluetooth_interface.begin(BLE_NAME_PREFIX, the_mesh.getNodePrefs()->node_name, the_mesh.getBLEPin());
+   interface_manager.addInterface(InterfaceType::Bluetooth, &bluetooth_interface);
++#ifdef COMPANION_METEO
++  meteo_ble_started_ms = millis();
++#endif
+ #endif
+ 
+ // add wifi interface
+@@ -290,6 +334,16 @@ void setup() {
+ }
+ 
+ void loop() {
++#ifdef COMPANION_METEO
++  // Comme la station : dix minutes, et une session déjà ouverte n'est pas coupée.
++  if (meteo_ble_started_ms != 0 && !bluetooth_interface.isConnected() &&
++      static_cast<uint32_t>(millis() - meteo_ble_started_ms) >= kBleClockWindowMs) {
++    if (bluetooth_interface.isEnabled()) {
++      bluetooth_interface.disable();
++      Serial.println("BT coupe apres 10 min");
++    }
++  }
++#endif
+   the_mesh.loop();
+   interface_manager.loop();
+   sensors.loop();
+diff --git a/examples/companion_radio/ui-new/UITask.cpp b/examples/companion_radio/ui-new/UITask.cpp
+index bc25de79..33f4bb85 100644
+--- a/examples/companion_radio/ui-new/UITask.cpp
++++ b/examples/companion_radio/ui-new/UITask.cpp
+@@ -1,4 +1,7 @@
+ #include "UITask.h"
++#ifdef COMPANION_METEO
++#include "MeteoUi.h"
++#endif
+ #include <helpers/TxtDataHelpers.h>
+ #include "../MyMesh.h"
+ #include "target.h"
+@@ -753,10 +756,19 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
+   ui_started_at = millis();
+   _alert_expiry = 0;
+ 
++#ifdef COMPANION_METEO
++  splash = nullptr;
++  home = new MeteoScreen(this);
++#else
+   splash = new SplashScreen(this);
+   home = new HomeScreen(this, &rtc_clock, sensors, node_prefs);
++#endif
+   msg_preview = new MsgPreviewScreen(this, &rtc_clock);
++#ifdef COMPANION_METEO
++  setCurrScreen(home);
++#else
+   setCurrScreen(splash);
++#endif
+ }
+ 
+ void UITask::showAlert(const char* text, int duration_millis) {
+@@ -817,6 +829,13 @@ void UITask::onMessageRecv(mesh::Packet *pkt, const ContactInfo &from, uint8_t t
+ }
+ 
+ void UITask::onChannelMessageRecv(mesh::Packet *pkt, ChannelDetails& channel_details, const char* text) {
++#ifdef COMPANION_METEO
++  if (channel_details.channel.hash[0] == kChannelAirHash) {
++    meteoNoteText(text, pkt);
++    _next_refresh = 100;
++  }
++  return;
++#endif
+   uint8_t path_len = pkt->isRouteFlood() ? pkt->path_len : 0xFF;
+   ((MsgPreviewScreen *) msg_preview)->addPreview(path_len, channel_details.name, text);
+   setCurrScreen(msg_preview);
+@@ -838,12 +857,28 @@ void UITask::onChannelMessageRecv(mesh::Packet *pkt, ChannelDetails& channel_det
+ 
+ void UITask::onQueueSizeChanged(int msgcount) {
+   _msgcount = msgcount;
++#ifndef COMPANION_METEO
+   if (msgcount == 0) {
+     gotoHomeScreen();
+   }
++#endif
+ }
+ 
++#ifdef COMPANION_METEO
++void UITask::onChannelDataRecv(mesh::Packet *pkt, const mesh::GroupChannel &channel, uint16_t data_type,
++                               const uint8_t *data, size_t data_len) {
++  meteoNoteData(channel, pkt, data_type, data, data_len);
++  _next_refresh = 100;
++}
++#endif
++
+ void UITask::onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path_len, const uint8_t* path) {
++#ifdef COMPANION_METEO
++  meteoNoteContact(contact.name, contact.id.pub_key, PUB_KEY_SIZE, contact.type);
++  (void)is_new;
++  (void)path_len;
++  (void)path;
++#endif
+   if (!hasConnection()) {
+     notify(UIEventType::newContactMessage);
+   }
+@@ -1020,6 +1055,12 @@ void UITask::loop() {
+ 
+   if (curr) curr->poll();
+ 
++#ifdef COMPANION_METEO
++  if (meteoConsumeRefresh()) {
++    _next_refresh = 100;
++  }
++#endif
++
+   if (_display != NULL && _display->isOn()) {
+     if (millis() >= _next_refresh && curr) {
+       _display->startFrame();
+diff --git a/examples/companion_radio/ui-new/UITask.h b/examples/companion_radio/ui-new/UITask.h
+index 361b04d0..82afb6bb 100644
+--- a/examples/companion_radio/ui-new/UITask.h
++++ b/examples/companion_radio/ui-new/UITask.h
+@@ -117,6 +117,10 @@ public:
+   // MyMesh::Listener
+   void onMessageRecv(mesh::Packet *pkt, const ContactInfo &from, uint8_t txt_type, uint32_t sender_timestamp, const char* text) override;
+   void onChannelMessageRecv(mesh::Packet *pkt, ChannelDetails& channel_details, const char* text) override;
++#ifdef COMPANION_METEO
++  void onChannelDataRecv(mesh::Packet *pkt, const mesh::GroupChannel &channel, uint16_t data_type,
++                         const uint8_t *data, size_t data_len) override;
++#endif
+   void onQueueSizeChanged(int offline_queue_size) override;
+   void onDiscoveredContact(ContactInfo &contact, bool is_new, uint8_t path_len, const uint8_t* path) override;
+   void onControlDataRecv(const mesh::Packet* pkt) override;
+diff --git a/src/helpers/esp32/SerialBLEInterface.cpp b/src/helpers/esp32/SerialBLEInterface.cpp
+index 6371cf33..15aec9a9 100644
+--- a/src/helpers/esp32/SerialBLEInterface.cpp
++++ b/src/helpers/esp32/SerialBLEInterface.cpp
+@@ -193,6 +193,9 @@ bool SerialBLEInterface::isWriteBusy() const {
+ }
+ 
+ size_t SerialBLEInterface::checkRecvFrame(uint8_t dest[]) {
++  if (!_isEnabled) {
++    return 0;
++  }
+   if (send_queue_len > 0   // first, check send queue
+     && millis() >= _last_write + BLE_WRITE_MIN_INTERVAL    // space the writes apart
+   ) {
+diff --git a/src/helpers/radiolib/RadioLibWrappers.cpp b/src/helpers/radiolib/RadioLibWrappers.cpp
+index e4d2ba1c..323630d4 100644
+--- a/src/helpers/radiolib/RadioLibWrappers.cpp
++++ b/src/helpers/radiolib/RadioLibWrappers.cpp
+@@ -164,6 +164,12 @@ uint32_t RadioLibWrapper::getEstAirtimeFor(int len_bytes) {
+ }
+ 
+ bool RadioLibWrapper::startSendRaw(const uint8_t* bytes, int len) {
++#ifdef COMPANION_METEO
++  // Le compagnon écoute la station. Il ne s'annonce pas et n'émet aucune trame.
++  (void)bytes;
++  (void)len;
++  return false;
++#endif
+   _board->onBeforeTransmit();
+   int err = _radio->startTransmit((uint8_t *) bytes, len);
+   if (err == RADIOLIB_ERR_NONE) {
+diff --git a/src/helpers/ui/E290Display.cpp b/src/helpers/ui/E290Display.cpp
+index 34bbcdbc..de3be8d4 100644
+--- a/src/helpers/ui/E290Display.cpp
++++ b/src/helpers/ui/E290Display.cpp
+@@ -162,7 +162,21 @@ uint16_t E290Display::getTextWidth(const char *str) {
+ void E290Display::endFrame() {
+   uint32_t crc = display_crc.finalize();
+   if (crc != last_display_crc_value) {
++#ifdef METEO_EINK_MAINT
++    // Un rafraîchissement complet de temps en temps efface l'image fantôme.
++    // On ne coupe pas Vext : sur cette carte, couper l'alimentation fige la dalle.
++    _partials++;
++    if (_partials >= 16) {
++      display.fastmodeOff();
++      display.update();
++      display.fastmodeOn(false);
++      _partials = 0;
++    } else {
++      display.update();
++    }
++#else
+     display.update();
++#endif
+     last_display_crc_value = crc;
+   }
+ }
+diff --git a/src/helpers/ui/E290Display.h b/src/helpers/ui/E290Display.h
+index bf6296bb..36cc0283 100644
+--- a/src/helpers/ui/E290Display.h
++++ b/src/helpers/ui/E290Display.h
+@@ -17,6 +17,9 @@ class E290Display : public DisplayDriver {
+   CRC32 display_crc;
+   uint32_t last_display_crc_value = 0;
+   uint16_t _color;
++#ifdef METEO_EINK_MAINT
++  uint8_t _partials = 0;
++#endif
+ 
+ public:
+   E290Display(RefCountedDigitalPin* periph_power = NULL) : DisplayDriver(296, 128), _periph_power(periph_power) {}
