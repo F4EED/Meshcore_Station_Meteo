@@ -1,6 +1,6 @@
 # Indices calculés, IAQ et eCO2
 
-Ces grandeurs sont calculées par la station à partir de la mesure du moment (`firmware/station/DerivedIndices.h` et `IaqScore.h`). Le client web applique les mêmes formules quand une trame ne porte pas la valeur (`web/src/weather/derived.ts`). Ce ne sont **pas** des prévisions : pas d’IFM Météo-France, pas d’avis de verglas routier, pas de détection d’incendie.
+Ces grandeurs sont calculées par la station à partir de la mesure du moment (`firmware/station/DerivedIndices.h` et `IaqScore.h`). Ce ne sont **pas** des prévisions : pas d’IFM Météo-France, pas d’avis de verglas routier, pas de détection d’incendie.
 
 `borne(x)` ramène x entre 0 et 1. Les indices 0–100 sont arrondis à l’entier.
 
@@ -53,13 +53,11 @@ Un échantillon frais est pris toutes les 5 min (toutes les 30 min avec l’imag
 
 ## eCO2 estimé
 
-`eCO2 = 400 + IAQ × 4` ppm. Ce n’est pas une mesure de CO2 (le BME688 n’a pas de cellule NDIR). Le client web affiche la même estimation, marquée « estimé », quand une trame porte l’IAQ sans l’eCO2.
+`eCO2 = 400 + IAQ × 4` ppm. Ce n’est pas une mesure de CO2 (le BME688 n’a pas de cellule NDIR).
 
 ## Fumée (0–100)
 
 `borne((IAQ − 100) / 200) × 100` : 0 à IAQ 100, 50 à IAQ 200, 100 à IAQ 300. Cet indice dit que des composés volatils sont déjà dans l’air. Il ne dit pas qu’un feu va partir.
-
-Le client web allume un bandeau « fumée éventuelle » si l’indice fumée atteint 20, si l’IAQ atteint le seuil `veryHigh` de sa bande IAQ (200 par défaut), ou si le gaz descend au seuil `low` de sa bande gaz ou en dessous (5 000 Ω par défaut).
 
 ## Où ils voyagent
 

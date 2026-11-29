@@ -40,13 +40,15 @@ Toutes les lectures et écritures passent par le CLI de la station, encapsulé d
 
 ## Ce que la station garde
 
-Le firmware `st_meteo_V3.0` **réimpose à chaque démarrage** son nom (`St Met GMC1 gest. crise`), la radio EU868 Narrow (869,618 MHz, 62,5 kHz, SF 8, CR 8), la puissance de 22 dBm et le CAD coupé. Donc :
+Le firmware `st_meteo_V3.0` **réimpose à chaque démarrage** son nom (`St Met GMC1 gest. crise`), la radio EU868 Narrow (869,618 MHz, 62,5 kHz, SF 8, CR 8), la puissance de 22 dBm et le CAD coupé (`lockRadio()`). C’est voulu : la station repart toujours sur le profil France. Donc :
 
 - `set radio` répond `OK - reboot to apply`, mais au redémarrage la station reprend la radio compilée : le changement ne prend jamais effet ;
 - `set tx` et `set cad` sont recouverts au redémarrage ;
 - `set name` change le nom jusqu’au prochain démarrage seulement.
 
 Restent en mémoire : la position (`set lat` / `set lon`), le mot de passe, le duty cycle, les intervalles d’annonce et les bandes (`/stmet.bands`).
+
+MC-Conf_MTO ne crée aucun canal et n’envoie aucune clé : le canal `#germacrisepublic` (clé hashtag dérivée du nom, hash `0x81`) est compilé dans la station et se règle sur les compagnons ([docs/compagnon-canal.md](../docs/compagnon-canal.md)).
 
 ## Compiler
 

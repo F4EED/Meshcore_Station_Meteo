@@ -100,7 +100,7 @@ password <nouveau>
 | `gps` | `GPS recherche …`, puis `GPS ok sat=… lat=… lon=…` ou `GPS sans fix` |
 | `tx` | `OK`, puis `TX essai texte … o flood fr-42` et `TX essai … o x1` |
 | Pager réglé sur `#germacrisepublic` (clé hashtag) et scope `fr-42` | Reçoit le texte `St Met GMC1 gest. crise: T … HR … P …` |
-| Client web sur un compagnon USB réglé avec le secret `81f937fdec56c4005a9f78c05f723d05` | Page Météo remplie, source « flood 0xFF42 » |
+| Meteo-MC sur un compagnon réglé avec le secret `81f937fdec56c4005a9f78c05f723d05` | Trames `0xFF42` enregistrées dans l’écran Station météo |
 
 Le réglage du pager et du compagnon est décrit dans [compagnon-canal.md](compagnon-canal.md).
 

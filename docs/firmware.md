@@ -135,7 +135,13 @@ La station répond à un sous-ensemble du protocole compagnon MeshCore, juste as
 | `0x42` + texte | Exécute la commande CLI, répond `0x1D` + texte de la réponse |
 | autre | rien |
 
-Les commandes `0x70`, `0x71`, `0x72` (mesure et bandes) attendues par le client web ne sont **pas** implémentées, ni en Bluetooth ni en USB. La console USB est une console texte, pas une liaison compagnon encadrée `3C`/`3E`.
+La console USB est une console texte, pas une liaison compagnon encadrée `3C`/`3E`.
+
+## Choix voulus
+
+- **Mode essai.** L’image publiée garde `STATION_TEST_TX=1` (envoi toutes les 1 800 s, avec la ligne de texte) pour le moment. C’est un choix de F4EED : une trame régulière pour vérifier la portée et les compagnons. La cadence choc / hors plage / créneaux reste dans le code ; il suffit de retirer `STATION_TEST_TX` de `platformio.ini` et de recompiler pour l’activer.
+- **`lockRadio()` à chaque démarrage.** Radio, nom, puissance, CAD coupé, relais coupé et `path.hash.mode` sont réimposés à chaque démarrage, même après un `set` depuis la console ou MC-Conf_MTO. C’est voulu : la station repart toujours sur le profil France et sur son nom, quoi qu’ait laissé une image précédente ou une appli.
+- **Pas de réponse à la demande.** La station ne répond à aucune commande reçue par radio.
 
 ## Écarts connus
 

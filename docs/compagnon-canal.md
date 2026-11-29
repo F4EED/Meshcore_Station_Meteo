@@ -22,10 +22,10 @@ Le canal Public d’usine (`8b3387e9c5cdea6ac9e5edbaa115cd72`, hash `0x11`) et u
 | --- | --- | --- |
 | `GRP_TXT` au démarrage | `St Met GMC1 gest. crise: Station météo St Met GMC1 gest. crise allumée` | Tout compagnon avec le canal |
 | `GRP_TXT` à chaque envoi (image en mode essai) | `St Met GMC1 gest. crise: T 15.0 HR 55.0 P 1013.2 rosée 6.0 ressenti 14.1 gel 0 feu 2 fumée 0` | Tout compagnon avec le canal |
-| `GRP_DATA` type `0xFF42` | LPP complet : air, HR, pression, gaz, IAQ, eCO2, batterie, position, indices | Client web, Meteo-MC (pas l’écran texte du pager) |
+| `GRP_DATA` type `0xFF42` | LPP complet : air, HR, pression, gaz, IAQ, eCO2, batterie, position, indices | Meteo-MC (pas l’écran texte du pager) |
 | Advert type sensor | Nom `St Met GMC1 gest. crise`, position après le fix GPS | Liste de contacts |
 
-Avec l’image `st_meteo_V3.0` publiée, un envoi part toutes les 30 min. La station ne répond à aucune demande envoyée par radio (pas de `mto_now`).
+Avec l’image `st_meteo_V3.0` publiée, un envoi part toutes les 30 min. La station ne répond à aucune demande envoyée par radio.
 
 ## T-LoRa Pager
 
@@ -47,18 +47,7 @@ Le compagnon (souvent un ESP32 Espressif `303A:1001`, ou une carte Seeed `2886`)
 - un canal nommé `#germacrisepublic` avec le secret `81f937fdec56c4005a9f78c05f723d05` ;
 - la région `fr-42`.
 
-Avec le **client web** (`web/`, page **Réglages**) :
-
-1. **Connexions** → **USB** → choisir le port du compagnon.
-2. **Réglages** → onglet **Canal** : emplacement (usine `1`), nom `#germacrisepublic`, et **coller le secret `81f937fdec56c4005a9f78c05f723d05` dans le champ « Clé privée »**. Bouton **Créer le canal**.
-3. Onglet **Région** : `fr-42`, **Enregistrer la région**. La clé de transport reste vide.
-4. Facultatif : **Appliquer le profil** envoie 869,618 MHz, 62,5 kHz, SF 8, CR 8, sans répéteur.
-
-Attention : le client web actuel considère un champ clé vide comme « canal # » mais envoie alors **seize octets à zéro** (hash `0x37`). Avec un champ vide, le compagnon ne déchiffre pas les mesures. Le bouton **Rétablir #germacrisepublic** vide aussi ce champ : il faut recoller le secret après.
-
-La connexion seule ne réécrit rien : le client ne crée le canal et la région que sur les boutons ci-dessus.
-
-Une fois réglé, la page **Météo** du client web interroge le compagnon toutes les 15 s, vide sa file de messages et affiche la dernière mesure reçue de la station (source « flood 0xFF42 » ou « texte #germacrisepublic »). Elle ne lit jamais la télémétrie locale du dongle (température de son micro, batterie à 0).
+Avec l’appli compagnon utilisée pour piloter le dongle (appli MeshCore, Meteo-MC…), créer le canal comme canal **hashtag** `#germacrisepublic` et vérifier que le secret affiché est bien `81f937fdec56c4005a9f78c05f723d05`. Si l’appli demande une clé à la main, coller ce secret. Ne jamais laisser une clé de seize zéros : elle donne le hash `0x37`, et le compagnon ne déchiffre pas les mesures.
 
 ## Répéteurs
 

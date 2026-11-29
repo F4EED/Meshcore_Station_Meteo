@@ -9,13 +9,12 @@ Ce README donne la vue d’ensemble. Le détail est dans le dossier [`docs/`](do
 | Pièce | Version | Où |
 | --- | --- | --- |
 | Firmware de la carte | `st_meteo_V3.0` (compilé le 28 nov 2026) | `firmware/`, image `firmware/releases/st_meteo_V3.0.uf2` |
-| Client web (navigateur du PC) | `0.0.1` | `web/` |
 | Appli Android de réglage **MC-Conf_MTO** | `1.1.0+2` | `station-reglages/` |
 | Appli Android de courbes **Meteo-MC** | `99.0.5+31` | APK sur la release seulement, code hors de ce dépôt |
 
 La release GitHub [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) contient l’UF2 et les deux APK. L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
-**Important :** l’image `st_meteo_V3.0` publiée est compilée en **mode essai** (`STATION_TEST_TX`). Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
+**Important :** l’image `st_meteo_V3.0` publiée est compilée en **mode essai** (`STATION_TEST_TX`), par choix assumé de F4EED pour le moment. Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
 
 ## Vue d’ensemble
 
@@ -23,11 +22,10 @@ La release GitHub [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Mete
 BME688 ──I2C──► L1 Pro (st_meteo_V3.0, nœud sensor) ──LoRa 869,618 MHz──► répéteurs fr-42 ──► compagnons MeshCore
                      │                                                                         (pager, dongle USB…)
                      ├── console USB (CLI texte)  ◄── PC                                              │
-                     └── Bluetooth 10 min ◄── MC-Conf_MTO (réglages)                   client web ◄──┘ (USB/BLE/HTTP)
-                                                                                       Meteo-MC   ◄──┘ (courbes)
+                     └── Bluetooth 10 min ◄── MC-Conf_MTO (réglages)                   Meteo-MC   ◄──┘ (courbes)
 ```
 
-La station ne parle qu’à la radio. Les mesures se lisent sur un **compagnon** MeshCore qui a le canal **#germacrisepublic** : T-LoRa Pager, dongle USB branché au client web, téléphone avec Meteo-MC.
+La station ne parle qu’à la radio. Les mesures se lisent sur un **compagnon** MeshCore qui a le canal **#germacrisepublic** : T-LoRa Pager, dongle USB, téléphone avec Meteo-MC.
 
 ## Contenu du dépôt
 
@@ -39,7 +37,6 @@ La station ne parle qu’à la radio. Les mesures se lisent sur un **compagnon**
 | `firmware/releases/` | Images UF2. `st_meteo_V3.0.uf2` est l’image en service ; `Meshcore_Station_Meteo-0.0.1.uf2` est l’ancienne image, gardée pour l’historique |
 | `scripts/` | `build.sh` (clone MeshCore, compile, produit l’UF2) et `test.sh` (tests C++ sur PC) |
 | `test/` | `test_station.cpp` : IAQ, indices, cadence, LPP, bandes, hash de canal |
-| `web/` | Client web React + Vite ([web/README.md](web/README.md)) |
 | `station-reglages/` | Appli Flutter **MC-Conf_MTO** ([station-reglages/README.md](station-reglages/README.md)) |
 | `docs/` | Documentation détaillée et captures d’écran (`docs/ecrans/`) |
 
@@ -79,7 +76,7 @@ Profil France [meshcore.fr](https://www.meshcore.fr/), EU/UK Narrow :
 | CAD | coupé | Forcé à chaque démarrage |
 | Relais | coupé | `disable_fwd = 1` à chaque démarrage |
 
-À **chaque démarrage**, `lockRadio()` recolle fréquence, bande, SF, CR, puissance, CAD coupé, relais coupé, `path.hash.mode 1`, gain RX boosté et le nom du nœud. Le fichier de réglages de MeshCore survit à la copie UF2 : sans ce recollement, une image précédente pouvait laisser CR 5 et rendre la station sourde. Conséquence : un `set freq`, `set radio`, `set tx`, `set cad on` ou `set name` saisi ensuite est **recouvert au prochain démarrage**.
+À **chaque démarrage**, `lockRadio()` recolle fréquence, bande, SF, CR, puissance, CAD coupé, relais coupé, `path.hash.mode 1`, gain RX boosté et le nom du nœud. Le fichier de réglages de MeshCore survit à la copie UF2 : sans ce recollement, une image précédente pouvait laisser CR 5 et rendre la station sourde. Conséquence : un `set freq`, `set radio`, `set tx`, `set cad on` ou `set name` saisi ensuite est **recouvert au prochain démarrage**. C’est le **comportement voulu** : la station doit toujours repartir sur le profil France et son nom, quoi qu’ait laissé une image ou une appli.
 
 Au premier démarrage seulement (fichier `/stmet.seed` absent), la station applique aussi `set repeat off`, `set dutycycle 10`, `set advert.interval 240` (annonce zero-hop toutes les 4 h), `set flood.advert.interval 12` (annonce flood toutes les 12 h) et `set cad off`.
 
@@ -138,7 +135,7 @@ Carte LPP de ce `GRP_DATA` :
 | 7 | 103 | point de rosée °C |
 | 8 | 103 | température ressentie °C |
 
-Un compagnon en mode texte n’affiche pas ce `GRP_DATA`. Le client web et Meteo-MC le lisent via la trame compagnon `0x1B`.
+Un compagnon en mode texte n’affiche pas ce `GRP_DATA`. Meteo-MC le lit via la trame compagnon `0x1B`.
 
 La même grandeur passe aussi dans la **télémétrie sensor** MeshCore (lue sur demande après login avec le mot de passe admin, ou poussée vers un abonné). Dans cette télémétrie, le canal 1 porte en plus la température du micro, qui n’est pas l’air.
 
@@ -177,7 +174,7 @@ La station relit le capteur toutes les 60 s (`SENSOR_READ_INTERVAL_SECS`). Elle 
 
 Le premier échantillon utilisable part tout de suite. L’envoi attend si le budget de duty cycle est trop court pour le `GRP_DATA`.
 
-**Mode essai (image publiée).** `platformio.ini` définit `STATION_TEST_TX=1` et `STATION_TEST_INTERVAL_S=1800`. Dans ce mode, le délai vaut toujours **1 800 s** (le mode choc / hors plage / normal n’est plus qu’un libellé dans la console, `TX essai choc|hors-plage|normal`), l’échantillon frais est pris toutes les 30 min, et chaque envoi ajoute la ligne de texte si le duty cycle le permet. Retirer `STATION_TEST_TX` de `firmware/variant/platformio.ini` et recompiler rend la cadence du tableau.
+**Mode essai (image publiée).** `platformio.ini` définit `STATION_TEST_TX=1` et `STATION_TEST_INTERVAL_S=1800`. Dans ce mode, le délai vaut toujours **1 800 s** (le mode choc / hors plage / normal n’est plus qu’un libellé dans la console, `TX essai choc|hors-plage|normal`), l’échantillon frais est pris toutes les 30 min, et chaque envoi ajoute la ligne de texte si le duty cycle le permet. Ce mode essai est un **choix assumé** pour le moment : il donne une trame régulière pour vérifier la portée et les compagnons. Retirer `STATION_TEST_TX` de `firmware/variant/platformio.ini` et recompiler rend la cadence du tableau.
 
 L’IAQ écarte les trois premiers échantillons frais (chauffe du capteur gaz). En mode essai, l’IAQ, l’eCO2 et la fumée apparaissent donc au 4ᵉ échantillon, environ 1 h 30 après le démarrage ; en mode normal, environ 15 min.
 
@@ -267,7 +264,6 @@ Résumé : double appui rapide sur reset, copier `st_meteo_V3.0.uf2` sur le volu
 
 | Appli | Plateforme | Ce qu’elle fait | Doc |
 | --- | --- | --- | --- |
-| Client web | Navigateur du PC (Chrome / Edge) | Lit les mesures de la station reçues par un **compagnon** MeshCore (USB, Bluetooth, HTTP), affiche pastilles et indices, règle canal, région et bandes **du compagnon** | [web/README.md](web/README.md), [docs/lien-local.md](docs/lien-local.md) |
 | MC-Conf_MTO | Android | Se connecte en Bluetooth à la **station** pendant ses 10 min, lit et envoie les réglages par le CLI, pousse l’heure du téléphone | [station-reglages/README.md](station-reglages/README.md) |
 | Meteo-MC | Android | Copie de [meshcore-open](https://github.com/zjs81/meshcore-open) avec un écran **Station météo** : enregistre les trames `0xFF42` reçues par un compagnon et trace les courbes | APK de la release |
 
@@ -277,23 +273,13 @@ Résumé : double appui rapide sur reset, copier `st_meteo_V3.0.uf2` sur le volu
 <img src="docs/ecrans/mc-conf.png" alt="MC-Conf_MTO reliée à la station" width="240">
 </p>
 
-Le client web en bref :
+## Choix assumés
 
-```bash
-cd web
-npm install
-npm test
-npm run dev    # http://127.0.0.1:5173
-```
+Ces comportements sont voulus pour le moment :
 
-## Limites connues du code actuel
-
-Ces points sont des écarts constatés dans le code de `main`, pas des choix de configuration :
-
-- **Clé du canal dans le client web.** Le champ clé du client web est vide par défaut, et un champ vide envoie **seize octets à zéro** (hash `0x37`), pas le secret hashtag. Pour que le compagnon déchiffre `#germacrisepublic`, il faut coller `81f937fdec56c4005a9f78c05f723d05` dans ce champ. Voir [docs/compagnon-canal.md](docs/compagnon-canal.md).
-- **Bandes du client web.** Le client web gère huit bandes (pas `smoke`) avec ses propres valeurs d’usine, différentes de celles du firmware pour l’humidité, la pression, le gaz, l’IAQ, l’eCO2, le gel et le feu.
-- **Commandes `0x70`–`0x72`.** Le client web sait demander une mesure (`0x70`) et lire / écrire les bandes (`0x71` / `0x72`), mais le firmware ne les implémente pas. Seuls le simulateur et la démonstration du client y répondent.
-- **Réglages recouverts au démarrage.** MC-Conf_MTO et la console peuvent envoyer `set name`, `set radio`, `set tx` et `set cad`, mais la station rétablit son nom, sa radio, sa puissance et le CAD coupé à chaque démarrage.
+- **Mode essai.** L’image publiée émet toutes les 30 min (`STATION_TEST_TX=1`) ; la cadence intelligente reste dans le code, prête à être activée. Voir [Cadence](#cadence).
+- **Radio et nom réimposés au démarrage.** MC-Conf_MTO et la console peuvent envoyer `set name`, `set radio`, `set tx` et `set cad`, mais `lockRadio()` rétablit le nom, la radio, la puissance et le CAD coupé à chaque démarrage. Voir [Radio MeshCore](#radio-meshcore).
+- **Pas de réponse à la demande.** La station ne répond à aucune commande radio : elle émet selon sa cadence, ou sur `tx` à la console.
 
 ## Documentation
 
@@ -301,10 +287,8 @@ Ces points sont des écarts constatés dans le code de `main`, pas des choix de 
 | --- | --- |
 | [docs/firmware.md](docs/firmware.md) | Firmware en détail : fichiers, démarrage, persistance, console, Bluetooth |
 | [docs/flash-l1-pro.md](docs/flash-l1-pro.md) | Flasher le L1 Pro et vérifier la mise en service |
-| [docs/compagnon-canal.md](docs/compagnon-canal.md) | Régler le pager, un compagnon USB et le client web sur `#germacrisepublic` / `fr-42` |
+| [docs/compagnon-canal.md](docs/compagnon-canal.md) | Régler le pager et un compagnon USB sur `#germacrisepublic` / `fr-42` |
 | [docs/indices.md](docs/indices.md) | Formules des indices, de l’IAQ et de l’eCO2 |
-| [docs/lien-local.md](docs/lien-local.md) | Protocole entre le client web et un nœud MeshCore (USB, Bluetooth, HTTP) |
-| [web/README.md](web/README.md) | Client web |
 | [station-reglages/README.md](station-reglages/README.md) | MC-Conf_MTO |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des versions |
 
