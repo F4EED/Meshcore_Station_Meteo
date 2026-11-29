@@ -7,7 +7,4 @@ build/
 local.properties
 *.apk
 *.apk.sha1
-node_modules/
-dist/
 .DS_Store
-*.local
