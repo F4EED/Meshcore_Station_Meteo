@@ -9,10 +9,10 @@ Ce README donne la vue d’ensemble. Le détail est dans le dossier [`docs/`](do
 | Pièce | Version | Où |
 | --- | --- | --- |
 | Firmware de la carte | `st_meteo_V3.1` (compilé le 29 nov 2026) | `firmware/`, image `firmware/releases/st_meteo_V3.1.uf2` |
-| Appli Android de réglage **MC-Conf_MTO** | `1.1.1+3` (dernier APK publié : `1.1.0`) | `station-reglages/` |
+| Appli Android de réglage **MC-Conf_MTO** | `1.1.1+3` (APK publié) | `station-reglages/` |
 | Appli Android de courbes **Meteo-MC** | `99.0.5+31` | APK sur la release seulement, code hors de ce dépôt |
 
-Chaque composant a son tag Git : [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) pour le firmware, [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) pour l’appli de réglage. Les APK publiés sont sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0). L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
+Chaque composant a son tag Git : [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) pour le firmware, [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) pour l’appli de réglage. L’APK `MC-Conf_MTO-1.1.1.apk` est sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) ; `Meteo-MC-99.0.5.apk` et l’ancien `MC-Conf_MTO-1.1.0.apk` restent sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0). La release `st_meteo_V3.1` est une **pré-release** : image non testée sur carte. L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 **Important :** l’image `st_meteo_V3.1` publiée est compilée en **mode essai** (`STATION_TEST_TX`), par choix assumé de F4EED pour le moment. Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
 
@@ -235,7 +235,7 @@ Le mot de passe d’administration compilé est `meteo` (`ADMIN_PASSWORD`). À c
 
 | Fichier | Où | Rôle | SHA-256 |
 | --- | --- | --- | --- |
-| `st_meteo_V3.1.uf2` (723 968 octets) | `firmware/releases/`, tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) | Image du L1 Pro | `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78` |
+| `st_meteo_V3.1.uf2` (723 968 octets) | `firmware/releases/`, tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) | Image du L1 Pro, compilée sous Windows, non testée sur carte | `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53` |
 | `MC-Conf_MTO-1.1.0.apk` | release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) | Réglages Bluetooth, `com.meshcore.station_reglages` | `62709ad400cc9127f40529e1eea0cce49a49be26f1c997bd7d75d7e0a7e6dd97` |
 | `Meteo-MC-99.0.5.apk` | release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) | Courbes, `com.meshcore.meshcore_meteo` | `e53b4740a58ffb05289dcc0cb8d0ba22abda5959bc77bd109528c6cfa4c0a146` |
 

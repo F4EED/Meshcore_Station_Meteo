@@ -6,7 +6,7 @@ APK prêt à installer : `MC-Conf_MTO-1.1.0.apk` sur la release [st_meteo_V3.0](
 
 ## Version
 
-La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.1.1+3`. Le dernier APK publié est `1.1.0` ; l’APK `1.1.1` se construit avec `flutter build apk --release` (section Compiler).
+La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.1.1+3`. L’APK `1.1.1` est publié sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) (SHA-256 `5e55fc55c33c541d7118d1bbf68d5481894f1a5a83a3baceee0338776f216f8e`) ; il se reconstruit avec `flutter build apk --release` (section Compiler).
 
 Le nombre avant `+` s’affiche sous le titre **MC-Conf MTO**. Le nombre après `+` est le `versionCode` Android. Il augmente à chaque paquet installé par-dessus le précédent, et il ne redescend pas. L’écran lit le paquet installé (`package_info_plus`) ; il n’y a pas de seconde copie du numéro dans le code Dart.
 

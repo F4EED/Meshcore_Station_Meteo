@@ -1,6 +1,6 @@
 # Flasher le L1 Pro et le mettre en service
 
-Image : **`st_meteo_V3.1.uf2`**, 723 968 octets, SHA-256 `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`. Elle est dans `firmware/releases/` (tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1)).
+Image : **`st_meteo_V3.1.uf2`**, 723 968 octets, SHA-256 `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53`, compilée sous Windows sur GMC-Poste-maitre. Elle est dans `firmware/releases/` (pré-release [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1)). **Pas encore testée sur carte** : les vérifications de la section 6 restent à faire.
 
 Sur le poste GMC-Poste-maitre, le dépôt est cloné dans `C:\Apps\Meshcore_Station_Meteo_2` et la console de la carte sort sur COM25.
 
@@ -18,7 +18,7 @@ Linux / macOS :
 sha256sum firmware/releases/st_meteo_V3.1.uf2
 ```
 
-L’empreinte doit être `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`. Si on vient de recompiler avec `./scripts/build.sh`, l’empreinte change : c’est normal, il faut alors la reporter dans le README et le [CHANGELOG](../CHANGELOG.md).
+L’empreinte doit être `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53`. Si on vient de recompiler avec `./scripts/build.sh`, l’empreinte change : c’est normal, il faut alors la reporter dans le README et le [CHANGELOG](../CHANGELOG.md).
 
 ## 2. Copier l’image
 
