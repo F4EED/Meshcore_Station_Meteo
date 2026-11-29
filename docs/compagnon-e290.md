@@ -17,7 +17,7 @@ Version : **`e290_meteo_V0.0.1`** (`FIRMWARE_VERSION`, `firmware/companion/platf
 - **Simple** (au démarrage, commande `affiche large`) : toute la dalle. En haut, date et heure locale du dernier relevé ; puis température, humidité, pression, rosée et ressenti, avec unité (`C`, `%`, `hPa`) et une flèche (monte, descend, deux barres si stable).
 - **Complet** (`affiche complet`) : tableau et courbe des 12 dernières heures.
 
-L’appli Android **MC-Conf E290** (`e290-reglages/`, `com.meshcore.e290_reglages`, 1.0.0+1, pré-release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0)) choisit l’écran et règle l’horloge, l’identité, la radio et les annonces ([e290-reglages/README.md](../e290-reglages/README.md)). MC-Conf_MTO 1.2.0 sait aussi changer l’écran du compagnon.
+L’appli Android **MC-Conf E290** (`e290-reglages/`, `com.meshcore.e290_reglages`, 1.0.0+1, release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0)) choisit l’écran et règle l’horloge, l’identité, la radio et les annonces ([e290-reglages/README.md](../e290-reglages/README.md)). MC-Conf_MTO 1.2.0 sait aussi changer l’écran du compagnon.
 
 | Geste | Bouton Boot (GPIO0) | Bouton GPIO21 |
 | --- | --- | --- |

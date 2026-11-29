@@ -4,7 +4,7 @@ Réglages du compagnon Vision Master E290, par Bluetooth. L’identifiant Androi
 
 ## Version
 
-La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.0.0+1`. APK `MC-Conf_E290-1.0.0.apk` sur la pré-release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0) (SHA-256 `1059f9c3301a020cb927c4014b7b9f34d286819d367b09174b1404b45ee1057a`), pas encore validé de bout en bout sur téléphone.
+La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.0.0+1`. APK `MC-Conf_E290-1.0.0.apk` sur la release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0) (SHA-256 `1059f9c3301a020cb927c4014b7b9f34d286819d367b09174b1404b45ee1057a`), testé sur téléphone le 29 novembre 2026 avec le compagnon E290 (liaison, `ver`, horloge, bascule Simple / Complet).
 
 Le nombre avant `+` s’affiche sous le titre **MC-Conf E290**. Le nombre après `+` est le `versionCode` Android. Il augmente à chaque paquet installé par-dessus le précédent, et il ne redescend pas. L’écran lit le paquet installé (`package_info_plus`).
 

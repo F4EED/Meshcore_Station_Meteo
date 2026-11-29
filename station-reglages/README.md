@@ -2,7 +2,7 @@
 
 Réglages de la station météo MeshCore, par Bluetooth. Appli Flutter pour Android, identifiant `com.meshcore.station_reglages`. Elle parle directement à la **station** (pas à un compagnon). Elle ne remplace pas **Meteo-MC** : les courbes restent dans cette autre appli, branchée sur un compagnon.
 
-APK prêts à installer : `MC-Conf_MTO-1.2.0.apk` sur la pré-release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0) (pas encore testé sur téléphone), et `MC-Conf_MTO-1.1.1.apk` sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1).
+APK prêts à installer : `MC-Conf_MTO-1.2.0.apk` sur la release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0) (testé sur téléphone le 29 novembre 2026 avec la station et le compagnon E290), et `MC-Conf_MTO-1.1.1.apk` sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1).
 
 ## Version
 

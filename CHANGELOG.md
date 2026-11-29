@@ -6,18 +6,22 @@ Reconstitué à partir de l’historique Git de `main` et des releases GitHub. D
 
 Préparées sur GMC-Poste-maitre par l’agent Cursor « Firmware Heltec E290 » (checkout `C:\Apps\Meshcore_Station_Meteo_3`, non commité), puis rejouées sur `main`. APK construits sous Windows (`flutter build apk --release`), signés avec la clé debug du poste (la même que MC-Conf_MTO 1.1.0 et 1.1.1).
 
-**MC-Conf_MTO 1.2.0+4** — pré-release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0), **non testée sur téléphone**.
+Les deux applis ont été **testées sur téléphone** le 29 novembre 2026 entre 20:10 et 20:30 (heure de Paris), sur le Core X4 de F4EED (Android 10) : installation (`adb install -r`), lancement sans plantage (logcat propre), liaison avec la station L1 Pro (`st_meteo_V3.1`) et avec le compagnon E290 (`e290_meteo_V0.0.1`). Les deux releases GitHub sont passées de pré-release à release normale ; `st_meteo_V3.1` reste Latest.
+
+**MC-Conf_MTO 1.2.0+4** — release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0).
 
 - `MC-Conf_MTO-1.2.0.apk` : 50 761 649 octets, SHA-256 `8dcd2c4d8e5b6d1d376a4c10d15dc0a56a3da38e7e28d71b859c0079892af241`, versionCode 4.
 - À la connexion, envoie `affiche`. Si l’appareil répond `large` ou `complet` (compagnon E290), seule la section **Écran** (Grand / Complet) s’affiche, avec `ver`. Avec la station, rien ne change.
 - Préparée en `1.2.0+3` ; passée à `+4` car le versionCode 3 est pris par la 1.1.1 publiée.
 - Le test `test/widget_test.dart` (modèle Flutter « compteur », qui cherche `MyApp`) échoue déjà depuis la 1.1.0 ; non corrigé ici.
+- Essai : avec la station, lecture de `ver`, du nom, de la position et du GPS, horloge réglée depuis le téléphone (vérifiée sur la console USB), déconnexion propre, pas de section Écran. Avec l’E290 : « Compagnon relié. L’écran se règle ici. » et la section Écran seule. Une seule appli tient la liaison à la fois : si Meteo-MC est relié à l’E290, MC-Conf_MTO affiche « Une liaison déjà ouverte la masque ».
 
-**MC-Conf E290 1.0.0+1** — pré-release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0), **non validée de bout en bout sur téléphone**.
+**MC-Conf E290 1.0.0+1** — release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0).
 
 - `MC-Conf_E290-1.0.0.apk` : 50 745 297 octets, SHA-256 `1059f9c3301a020cb927c4014b7b9f34d286819d367b09174b1404b45ee1057a`, identifiant `com.meshcore.e290_reglages`, versionCode 1.
 - Réglages du compagnon e-ink : écran simple (`affiche large`, choix de départ) ou complet (`affiche complet`), horloge, identité, radio, annonces, copies sur le téléphone. Code dans `e290-reglages/`.
-- `flutter test` : 2 tests passés. Une version identique a été installée sur le téléphone le 29 novembre vers 13:30 ; la liaison échouait alors côté firmware (« Unknown command »), corrigé dans le firmware flashé à 14:02, sans nouvel essai complet depuis.
+- `flutter test` : 2 tests passés. Une version identique a été installée sur le téléphone le 29 novembre vers 13:30 ; la liaison échouait alors côté firmware (« Unknown command »), corrigé dans le firmware flashé à 14:02.
+- Essai du soir : « Compagnon relié. », `ver` → `e290_meteo_V0.0.1 (Build: 29 Nov 2026)`, horloge lue, bascule Simple → Complet → Simple acceptée.
 
 ## Firmware `st_meteo_V3.1` — 29 novembre 2026
 
