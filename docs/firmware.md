@@ -1,6 +1,6 @@
 # Firmware de la station — détail
 
-Version décrite : **`st_meteo_V3.0`** (`kFirmwareVersion`, `firmware/station/StationConfig.h`), base MeshCore v1.18.0 au commit `81dbae592ffad40b4212bc0b37e82b38da08f4bc`, exemple `simple_sensor`. Vue d’ensemble dans le [README](../README.md).
+Version décrite : **`st_meteo_V3.1`** (`kFirmwareVersion`, `firmware/station/StationConfig.h`), base MeshCore v1.18.0 au commit `81dbae592ffad40b4212bc0b37e82b38da08f4bc`, exemple `simple_sensor`. Vue d’ensemble dans le [README](../README.md).
 
 ## Fichiers
 
@@ -38,8 +38,8 @@ Les en-têtes ne dépendent pas d’Arduino : ils se compilent tels quels avec `
 | `ADVERT_NAME` | `St Met GMC1 gest. crise` | Nom initial (le code le réimpose de toute façon via `kNodeName`) |
 | `ADVERT_LAT`, `ADVERT_LON` | 0.0 | Pas de position compilée |
 | `ADMIN_PASSWORD` | `meteo` | Mot de passe admin initial |
-| `FIRMWARE_VERSION` | `st_meteo_V3.0` | Doit rester égal à `kFirmwareVersion` |
-| `FIRMWARE_BUILD_DATE` | `28 Nov 2026` | Date affichée par `ver` et envoyée en Bluetooth |
+| `FIRMWARE_VERSION` | `st_meteo_V3.1` | Doit rester égal à `kFirmwareVersion` |
+| `FIRMWARE_BUILD_DATE` | `29 Nov 2026` | Date affichée par `ver` et envoyée en Bluetooth |
 | `STATION_PRESSURE_BAND` | `930 897 957 877 907 947 967` | Bande de pression de départ |
 | `STATION_TEST_TX` | 1 | Mode essai : envoi toutes les `STATION_TEST_INTERVAL_S` |
 | `STATION_TEST_INTERVAL_S` | 1800 | 30 min |
@@ -50,7 +50,7 @@ Les en-têtes ne dépendent pas d’Arduino : ils se compilent tels quels avec `
 
 Ordre réel des opérations et lignes affichées sur la console USB (un port ouvert après le démarrage ne voit que la suite) :
 
-1. `setup()` affiche `Meshcore_Station_Meteo`, `st_meteo_V3.0`, `essai radio toutes les 1800 s` (mode essai), `mesures : flood fr-42`, `annonce #meteo : flood fr-ara a 10 min`.
+1. `setup()` affiche `Meshcore_Station_Meteo`, `st_meteo_V3.1`, `essai radio toutes les 1800 s` (mode essai), `mesures : flood fr-42`, `annonce #meteo : flood fr-ara a 10 min`.
 2. Initialisation radio. En cas d’échec : `radio init echec`, nouvel essai toutes les 2 s dans `loop()`.
 3. `Sensor ID: <clé publique>` (identité `_main`, créée au premier démarrage).
 4. `lockRadio()` : recolle la radio et le nom, puis `radio 869.618 bw 62.5 sf 8 cr 8`.
@@ -123,7 +123,7 @@ La station répond à un sous-ensemble du protocole compagnon MeshCore, juste as
 
 | Commande reçue | Réponse |
 | --- | --- |
-| `0x16` device query | `0x0D`, 82 octets : version 7, un canal, code `123456`, date de build, modèle `Seeed`, version `st_meteo_V3.0` |
+| `0x16` device query | `0x0D`, 82 octets : version 7, un canal, code `123456`, date de build, modèle `Seeed`, version `st_meteo_V3.1` |
 | `0x01` app start | `0x05` self info : type 4 (sensor), puissance, clé publique, position, fréquence, bande, SF, CR, nom |
 | `0x06` + uint32 | Règle l’horloge si l’heure n’est pas plus ancienne que l’heure courante (`0x00`), sinon `0x01 06`. Console : `BT heure reglee <unix>` ou `BT heure refusee` |
 | `0x05` | `0x09` + heure courante |
@@ -143,7 +143,6 @@ La console USB est une console texte, pas une liaison compagnon encadrée `3C`/`
 - **`lockRadio()` à chaque démarrage.** Radio, nom, puissance, CAD coupé, relais coupé et `path.hash.mode` sont réimposés à chaque démarrage, même après un `set` depuis la console ou MC-Conf_MTO. C’est voulu : la station repart toujours sur le profil France et sur son nom, quoi qu’ait laissé une image précédente ou une appli.
 - **Pas de réponse à la demande.** La station ne répond à aucune commande reçue par radio.
 
-## Écarts connus
+## Compilation reproductible
 
-- Le commentaire de `kStmetDataType` dans `StationConfig.h` dit « pas de GRP_TXT » ; le code envoie pourtant un texte de démarrage, l’annonce `#meteo` et, en mode essai, la ligne de mesure.
-- `MyMesh::captureSample()` n’est appelée nulle part : la mesure passe uniquement par `onTelemetryBuilt`.
+Une même source ne donne pas exactement les mêmes octets sur deux postes : recompiler `st_meteo_V3.0` sous Linux donne la même taille (723 968 octets) mais une autre empreinte que l’image compilée sous Windows, avec des adresses décalées de quelques octets (chemins de compilation différents). Pour vérifier une image, comparer son SHA-256 à celui du CHANGELOG, pas à une recompilation locale.

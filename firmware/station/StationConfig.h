@@ -28,7 +28,7 @@ static constexpr uint8_t kLppAltitude = 121;
 static constexpr uint8_t kLppGps = 136;
 
 // Groupe binaire, plage de développement MeshCore (FF00–FFFF).
-// Charge utile = LPP Cayenne. Seul ce GRP_DATA est émis, pas de GRP_TXT.
+// Charge utile = LPP Cayenne. Les GRP_TXT (démarrage, #meteo, ligne d'essai) sont à part.
 static constexpr uint16_t kStmetDataType = 0xFF42;
 
 // Nom exact, figé. Minuscules, sans underscore, sans autre casse.
@@ -57,7 +57,7 @@ static constexpr char kRegionFlood[] = "fr-42";
 // Nom du projet. L'image s'annonce ainsi à la commande ver.
 // Le nœud sur l'air reste kNodeName.
 static constexpr char kProjectName[] = "Meshcore_Station_Meteo";
-static constexpr char kFirmwareVersion[] = "st_meteo_V3.0";
+static constexpr char kFirmwareVersion[] = "st_meteo_V3.1";
 
 static constexpr char kNodeName[] = "St Met GMC1 gest. crise";
 

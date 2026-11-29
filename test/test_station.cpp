@@ -392,7 +392,7 @@ static void testChannelHash() {
 
 static void testChannel() {
   expect(strcmp(kProjectName, "Meshcore_Station_Meteo") == 0, "nom du projet");
-  expect(strcmp(kFirmwareVersion, "st_meteo_V3.0") == 0, "version d'image");
+  expect(strcmp(kFirmwareVersion, "st_meteo_V3.1") == 0, "version d'image");
   expect(strcmp(kChannelName, "#germacrisepublic") == 0, "nom de canal");
   expect(strchr(kChannelName, '_') == nullptr, "pas d'underscore");
   expectEq(kStmetDataType, 0xFF42, "type groupe");

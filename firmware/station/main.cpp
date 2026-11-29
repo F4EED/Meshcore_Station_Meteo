@@ -36,7 +36,6 @@ static const char kSeedPath[] = "/stmet.seed";
 static const char kGpsPath[] = "/stmet.gps";
 static const char kFranceTz[] = "CET-1CEST,M3.5.0,M10.5.0/3";
 static const unsigned long kIaqGapMs = (kSamplePeriodS - 5) * 1000UL;
-static const unsigned long kCaptureGapMs = 2000UL;
 // Message de démarrage : envoyé une fois, quelques secondes après le boot, puis réessayé
 // toutes les 5 s tant que le budget d'émission ne le permet pas.
 static const unsigned long kBootMsgDelayMs = 5000UL;
@@ -393,7 +392,6 @@ class MyMesh : public SensorMesh {
   bool boot_msg_sent_ = false;
   unsigned long boot_msg_try_ms_ = 0;
   bool hash_ready_ = false;
-  unsigned long last_capture_ms_ = 0;
   bool have_iaq_ = false;
   bool chase_active_ = false;
   SerialBLEInterface ble_;
@@ -552,19 +550,6 @@ class MyMesh : public SensorMesh {
     for (size_t i = 0; i < sizeof(kCmds) / sizeof(kCmds[0]); ++i) {
       runCli(kCmds[i]);
     }
-  }
-
-  void captureSample() {
-    unsigned long now_ms = millis();
-    if (last_capture_ms_ != 0 && now_ms - last_capture_ms_ < kCaptureGapMs) {
-      return;
-    }
-    last_capture_ms_ = now_ms;
-    CayenneLPP local(MAX_PACKET_PAYLOAD - 4);
-    float volts = static_cast<float>(board.getBattMilliVolts()) / 1000.0f;
-    local.addVoltage(kLppChNode, volts);
-    sensors.querySensors(0xFF, local);
-    onTelemetryBuilt(local);
   }
 
   void loadBands() {

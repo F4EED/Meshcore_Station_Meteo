@@ -25,7 +25,7 @@ Le canal Public d’usine (`8b3387e9c5cdea6ac9e5edbaa115cd72`, hash `0x11`) et u
 | `GRP_DATA` type `0xFF42` | LPP complet : air, HR, pression, gaz, IAQ, eCO2, batterie, position, indices | Meteo-MC (pas l’écran texte du pager) |
 | Advert type sensor | Nom `St Met GMC1 gest. crise`, position après le fix GPS | Liste de contacts |
 
-Avec l’image `st_meteo_V3.0` publiée, un envoi part toutes les 30 min. La station ne répond à aucune demande envoyée par radio.
+Avec l’image `st_meteo_V3.1` publiée, un envoi part toutes les 30 min. La station ne répond à aucune demande envoyée par radio.
 
 ## T-LoRa Pager
 

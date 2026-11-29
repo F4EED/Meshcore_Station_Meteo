@@ -6,11 +6,11 @@ APK prêt à installer : `MC-Conf_MTO-1.1.0.apk` sur la release [st_meteo_V3.0](
 
 ## Version
 
-La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.1.0+2`.
+La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.1.1+3`. Le dernier APK publié est `1.1.0` ; l’APK `1.1.1` se construit avec `flutter build apk --release` (section Compiler).
 
 Le nombre avant `+` s’affiche sous le titre **MC-Conf MTO**. Le nombre après `+` est le `versionCode` Android. Il augmente à chaque paquet installé par-dessus le précédent, et il ne redescend pas. L’écran lit le paquet installé (`package_info_plus`) ; il n’y a pas de seconde copie du numéro dans le code Dart.
 
-Une fois la station reliée, l’écran montre aussi la réponse de `ver` lue sur la carte (version firmware, `st_meteo_V3.0`, et date de compilation).
+Une fois la station reliée, l’écran montre aussi la réponse de `ver` lue sur la carte (version firmware, `st_meteo_V3.1`, et date de compilation).
 
 ## Liaison
 
@@ -40,7 +40,7 @@ Toutes les lectures et écritures passent par le CLI de la station, encapsulé d
 
 ## Ce que la station garde
 
-Le firmware `st_meteo_V3.0` **réimpose à chaque démarrage** son nom (`St Met GMC1 gest. crise`), la radio EU868 Narrow (869,618 MHz, 62,5 kHz, SF 8, CR 8), la puissance de 22 dBm et le CAD coupé (`lockRadio()`). C’est voulu : la station repart toujours sur le profil France. Donc :
+Le firmware `st_meteo_V3.1` **réimpose à chaque démarrage** son nom (`St Met GMC1 gest. crise`), la radio EU868 Narrow (869,618 MHz, 62,5 kHz, SF 8, CR 8), la puissance de 22 dBm et le CAD coupé (`lockRadio()`). C’est voulu : la station repart toujours sur le profil France. Donc :
 
 - `set radio` répond `OK - reboot to apply`, mais au redémarrage la station reprend la radio compilée : le changement ne prend jamais effet ;
 - `set tx` et `set cad` sont recouverts au redémarrage ;

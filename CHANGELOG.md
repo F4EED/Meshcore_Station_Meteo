@@ -2,6 +2,23 @@
 
 Reconstitué à partir de l’historique Git de `main` et des releases GitHub. Dates en heure de Paris.
 
+## Firmware `st_meteo_V3.1` — 29 novembre 2026
+
+Tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1).
+
+- Image `firmware/releases/st_meteo_V3.1.uf2`, 723 968 octets, SHA-256 `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`, `FIRMWARE_BUILD_DATE` `29 Nov 2026`. Compilée sous Linux avec `./scripts/build.sh` (PlatformIO 6.2.0).
+- Aucun changement de comportement radio ou de mesure par rapport à `st_meteo_V3.0`.
+- Retrait de `MyMesh::captureSample()`, qui n'était appelée nulle part.
+- Commentaire de `kStmetDataType` corrigé : la station envoie aussi des `GRP_TXT` (démarrage, `#meteo`, ligne d'essai).
+- Mode essai (`STATION_TEST_TX=1`, 30 min) et `lockRadio()` inchangés, par choix.
+
+## MC-Conf_MTO 1.1.1+3 — 29 novembre 2026
+
+Tag [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1).
+
+- Numéro monté dans `pubspec.yaml` (`1.1.1+3`). Pas de changement de code Dart.
+- APK pas encore construit : le dernier APK publié reste `MC-Conf_MTO-1.1.0.apk` (release `st_meteo_V3.0`).
+
 ## Documentation — 29 novembre 2026
 
 - README réécrit à partir du code de `main` ; ajout de `docs/firmware.md`, `docs/flash-l1-pro.md`, `docs/compagnon-canal.md`, `docs/indices.md` et de ce changelog.

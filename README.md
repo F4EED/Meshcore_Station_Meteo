@@ -8,18 +8,18 @@ Ce README donne la vue d’ensemble. Le détail est dans le dossier [`docs/`](do
 
 | Pièce | Version | Où |
 | --- | --- | --- |
-| Firmware de la carte | `st_meteo_V3.0` (compilé le 28 nov 2026) | `firmware/`, image `firmware/releases/st_meteo_V3.0.uf2` |
-| Appli Android de réglage **MC-Conf_MTO** | `1.1.0+2` | `station-reglages/` |
+| Firmware de la carte | `st_meteo_V3.1` (compilé le 29 nov 2026) | `firmware/`, image `firmware/releases/st_meteo_V3.1.uf2` |
+| Appli Android de réglage **MC-Conf_MTO** | `1.1.1+3` (dernier APK publié : `1.1.0`) | `station-reglages/` |
 | Appli Android de courbes **Meteo-MC** | `99.0.5+31` | APK sur la release seulement, code hors de ce dépôt |
 
-La release GitHub [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) contient l’UF2 et les deux APK. L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
+Chaque composant a son tag Git : [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) pour le firmware, [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) pour l’appli de réglage. Les APK publiés sont sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0). L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
-**Important :** l’image `st_meteo_V3.0` publiée est compilée en **mode essai** (`STATION_TEST_TX`), par choix assumé de F4EED pour le moment. Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
+**Important :** l’image `st_meteo_V3.1` publiée est compilée en **mode essai** (`STATION_TEST_TX`), par choix assumé de F4EED pour le moment. Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
 
 ## Vue d’ensemble
 
 ```
-BME688 ──I2C──► L1 Pro (st_meteo_V3.0, nœud sensor) ──LoRa 869,618 MHz──► répéteurs fr-42 ──► compagnons MeshCore
+BME688 ──I2C──► L1 Pro (st_meteo_V3.1, nœud sensor) ──LoRa 869,618 MHz──► répéteurs fr-42 ──► compagnons MeshCore
                      │                                                                         (pager, dongle USB…)
                      ├── console USB (CLI texte)  ◄── PC                                              │
                      └── Bluetooth 10 min ◄── MC-Conf_MTO (réglages)                   Meteo-MC   ◄──┘ (courbes)
@@ -34,7 +34,7 @@ La station ne parle qu’à la radio. Les mesures se lisent sur un **compagnon**
 | `firmware/station/` | Code de la station : `main.cpp` (classe `MyMesh`, dérivée de `SensorMesh`), et en-têtes sans Arduino testés sur PC : bandes, cadence, IAQ, indices, LPP, texte, GPS, heure de Paris, constantes |
 | `firmware/variant/` | `platformio.ini` de l’environnement `WioTrackerL1_meteo` et `fix_wire_timeout.py` (attentes I2C bornées) |
 | `firmware/patches/` | `sensor-telemetry-hook.patch` : ajoute le crochet `onTelemetryBuilt` à `simple_sensor` de MeshCore |
-| `firmware/releases/` | Images UF2. `st_meteo_V3.0.uf2` est l’image en service ; `Meshcore_Station_Meteo-0.0.1.uf2` est l’ancienne image, gardée pour l’historique |
+| `firmware/releases/` | Images UF2. `st_meteo_V3.1.uf2` est l’image en service ; `st_meteo_V3.0.uf2` et `Meshcore_Station_Meteo-0.0.1.uf2` sont gardées pour l’historique |
 | `scripts/` | `build.sh` (clone MeshCore, compile, produit l’UF2) et `test.sh` (tests C++ sur PC) |
 | `test/` | `test_station.cpp` : IAQ, indices, cadence, LPP, bandes, hash de canal |
 | `station-reglages/` | Appli Flutter **MC-Conf_MTO** ([station-reglages/README.md](station-reglages/README.md)) |
@@ -233,13 +233,11 @@ Le mot de passe d’administration compilé est `meteo` (`ADMIN_PASSWORD`). À c
 
 ## Télécharger
 
-Release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) :
-
-| Fichier | Rôle | SHA-256 |
-| --- | --- | --- |
-| `st_meteo_V3.0.uf2` (723 968 octets) | Image du L1 Pro, identique à `firmware/releases/st_meteo_V3.0.uf2` | `b1683b8e93704eb4588fff69d2b3fda17c0fa9ffe60da089271345a7898c39f7` |
-| `MC-Conf_MTO-1.1.0.apk` | Réglages Bluetooth, `com.meshcore.station_reglages` | `62709ad400cc9127f40529e1eea0cce49a49be26f1c997bd7d75d7e0a7e6dd97` |
-| `Meteo-MC-99.0.5.apk` | Courbes, `com.meshcore.meshcore_meteo` | `e53b4740a58ffb05289dcc0cb8d0ba22abda5959bc77bd109528c6cfa4c0a146` |
+| Fichier | Où | Rôle | SHA-256 |
+| --- | --- | --- | --- |
+| `st_meteo_V3.1.uf2` (723 968 octets) | `firmware/releases/`, tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) | Image du L1 Pro | `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78` |
+| `MC-Conf_MTO-1.1.0.apk` | release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) | Réglages Bluetooth, `com.meshcore.station_reglages` | `62709ad400cc9127f40529e1eea0cce49a49be26f1c997bd7d75d7e0a7e6dd97` |
+| `Meteo-MC-99.0.5.apk` | release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) | Courbes, `com.meshcore.meshcore_meteo` | `e53b4740a58ffb05289dcc0cb8d0ba22abda5959bc77bd109528c6cfa4c0a146` |
 
 Les APK ne sont pas versionnés dans Git (Meteo-MC dépasse la taille acceptée).
 
@@ -252,13 +250,13 @@ Il faut Git, Python 3 et [PlatformIO](https://platformio.org/) (`pio`). Depuis l
 ./scripts/build.sh   # compile l'image et écrit firmware/releases/<kFirmwareVersion>.uf2
 ```
 
-`build.sh` clone MeshCore dans `build/MeshCore`, au commit `81dbae592ffad40b4212bc0b37e82b38da08f4bc` (v1.18.0), applique le patch de télémétrie, copie `firmware/station/` dans `examples/station_meteo`, lance `pio run -e WioTrackerL1_meteo`, convertit le `.hex` en UF2 (famille nRF52840 `0xADA52840`) et copie le résultat sous `firmware/releases/`. Après chaque compilation publiée, relever l’empreinte (`sha256sum firmware/releases/st_meteo_V3.0.uf2`) et mettre à jour ce README, le changelog et la release.
+`build.sh` clone MeshCore dans `build/MeshCore`, au commit `81dbae592ffad40b4212bc0b37e82b38da08f4bc` (v1.18.0), applique le patch de télémétrie, copie `firmware/station/` dans `examples/station_meteo`, lance `pio run -e WioTrackerL1_meteo`, convertit le `.hex` en UF2 (famille nRF52840 `0xADA52840`) et copie le résultat sous `firmware/releases/`. Après chaque compilation publiée, relever l’empreinte (`sha256sum firmware/releases/st_meteo_V3.1.uf2`) et mettre à jour ce README, le changelog et la release.
 
 Changer de version : modifier `kFirmwareVersion` dans `firmware/station/StationConfig.h` **et** `FIRMWARE_VERSION` dans `firmware/variant/platformio.ini` (les deux doivent rester identiques ; le test `test_station.cpp` vérifie aussi la chaîne), puis `FIRMWARE_BUILD_DATE`.
 
 ## Flasher
 
-Résumé : double appui rapide sur reset, copier `st_meteo_V3.0.uf2` sur le volume UF2, attendre le redémarrage, puis régler l’heure par la console (`time <unix UTC>`) et relancer les annonces. Le guide complet, avec les vérifications, est [docs/flash-l1-pro.md](docs/flash-l1-pro.md).
+Résumé : double appui rapide sur reset, copier `st_meteo_V3.1.uf2` sur le volume UF2, attendre le redémarrage, puis régler l’heure par la console (`time <unix UTC>`) et relancer les annonces. Le guide complet, avec les vérifications, est [docs/flash-l1-pro.md](docs/flash-l1-pro.md).
 
 ## Applications
 

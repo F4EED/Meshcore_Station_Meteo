@@ -1,6 +1,6 @@
 # Flasher le L1 Pro et le mettre en service
 
-Image : **`st_meteo_V3.0.uf2`**, 723 968 octets, SHA-256 `b1683b8e93704eb4588fff69d2b3fda17c0fa9ffe60da089271345a7898c39f7`. Elle est dans `firmware/releases/` et sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0).
+Image : **`st_meteo_V3.1.uf2`**, 723 968 octets, SHA-256 `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`. Elle est dans `firmware/releases/` (tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1)).
 
 Sur le poste GMC-Poste-maitre, le dépôt est cloné dans `C:\Apps\Meshcore_Station_Meteo_2` et la console de la carte sort sur COM25.
 
@@ -9,23 +9,23 @@ Sur le poste GMC-Poste-maitre, le dépôt est cloné dans `C:\Apps\Meshcore_Stat
 PowerShell :
 
 ```powershell
-Get-FileHash C:\Apps\Meshcore_Station_Meteo_2\firmware\releases\st_meteo_V3.0.uf2 -Algorithm SHA256
+Get-FileHash C:\Apps\Meshcore_Station_Meteo_2\firmware\releases\st_meteo_V3.1.uf2 -Algorithm SHA256
 ```
 
 Linux / macOS :
 
 ```bash
-sha256sum firmware/releases/st_meteo_V3.0.uf2
+sha256sum firmware/releases/st_meteo_V3.1.uf2
 ```
 
-L’empreinte doit être `b1683b8e93704eb4588fff69d2b3fda17c0fa9ffe60da089271345a7898c39f7`. Si on vient de recompiler avec `./scripts/build.sh`, l’empreinte change : c’est normal, il faut alors la reporter dans le README et le [CHANGELOG](../CHANGELOG.md).
+L’empreinte doit être `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`. Si on vient de recompiler avec `./scripts/build.sh`, l’empreinte change : c’est normal, il faut alors la reporter dans le README et le [CHANGELOG](../CHANGELOG.md).
 
 ## 2. Copier l’image
 
 1. Antenne 868 MHz vissée, BME688 branché sur le Grove.
 2. Brancher le L1 Pro en USB.
 3. **Deux appuis rapides** sur reset (ou ouvrir le port à 1 200 bauds). Un volume UF2 apparaît, nommé « TRACKER L1 ».
-4. Copier `st_meteo_V3.0.uf2` sur ce volume. La carte redémarre seule à la fin de la copie.
+4. Copier `st_meteo_V3.1.uf2` sur ce volume. La carte redémarre seule à la fin de la copie.
 
 Un seul appui sur reset relance l’application sans ouvrir le chargeur. La ligne DTR ne réinitialise pas le nRF52.
 
@@ -41,7 +41,7 @@ Si le port est ouvert pendant le démarrage, on voit notamment :
 
 ```
 Meshcore_Station_Meteo
-st_meteo_V3.0
+st_meteo_V3.1
 essai radio toutes les 1800 s
 mesures : flood fr-42
 annonce #meteo : flood fr-ara a 10 min
@@ -93,7 +93,7 @@ password <nouveau>
 
 | Vérification | Attendu |
 | --- | --- |
-| `ver` | Contient `st_meteo_V3.0` et la date `28 Nov 2026` |
+| `ver` | Contient `st_meteo_V3.1` et la date `29 Nov 2026` |
 | `get radio` | Fréquence, bande, SF et CR : `869.618,62.5,8,8` (le CLI MeshCore préfixe souvent `> `) |
 | `meteo` | Température, humidité, pression et gaz cohérents. `iaq`, `eco2` et `fumee` restent à `n/a` pendant la chauffe (environ 1 h 30 en mode essai) |
 | `bands pressure` | `pressure 930 897 957 877 907 947 967` (bande compilée), sauf si elle a été changée |
@@ -109,7 +109,7 @@ Le réglage du pager et du compagnon est décrit dans [compagnon-canal.md](compa
 | Symptôme | Cause probable |
 | --- | --- |
 | Pas de volume UF2 | Les deux appuis sur reset n’étaient pas assez rapides |
-| Battement `cr=5` ou `cad=on` | Ancienne image : reflasher `st_meteo_V3.0` (elle réimpose CR 8 et CAD coupé) |
+| Battement `cr=5` ou `cad=on` | Ancienne image : reflasher `st_meteo_V3.1` (elle réimpose CR 8 et CAD coupé) |
 | Battement avec un hash autre que `h81` | Ancienne image (par exemple hash `0x37`) : reflasher |
 | `GPS absent` | Le GPS n’a pas été détecté par les capteurs MeshCore |
 | `meteo` répond `pas de mesure` | BME688 absent ou non vu sur le Grove (adresse `0x76` / `0x77`) |
