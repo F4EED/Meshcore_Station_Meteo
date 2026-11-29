@@ -1,6 +1,6 @@
 # Flasher le L1 Pro et le mettre en service
 
-Image : **`st_meteo_V3.1.uf2`**, 723 968 octets, SHA-256 `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53`, compilée sous Windows sur GMC-Poste-maitre. Elle est dans `firmware/releases/` (pré-release [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1)). **Pas encore testée sur carte** : les vérifications de la section 6 restent à faire.
+Image : **`st_meteo_V3.1.uf2`**, 723 968 octets, SHA-256 `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53`, compilée sous Windows sur GMC-Poste-maitre. Elle est dans `firmware/releases/` (release [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1)). Testée sur le L1 Pro le 29 novembre 2026 à 20:02 (heure de Paris) : `ver`, `get radio`, battement et `tx` conformes à la section 6.
 
 Sur le poste GMC-Poste-maitre, le dépôt est cloné dans `C:\Apps\Meshcore_Station_Meteo_2` et la console de la carte sort sur COM25.
 

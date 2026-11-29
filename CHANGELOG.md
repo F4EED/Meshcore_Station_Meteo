@@ -7,7 +7,7 @@ Reconstitué à partir de l’historique Git de `main` et des releases GitHub. D
 Tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1).
 
 - Image `firmware/releases/st_meteo_V3.1.uf2`, 723 968 octets, SHA-256 `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53`, `FIRMWARE_BUILD_DATE` `29 Nov 2026`. Compilée sous Windows sur GMC-Poste-maitre (PlatformIO 6.1.19), mêmes étapes que `./scripts/build.sh`, comme les images V3.0.
-- **Non testée sur carte** : la release GitHub est une pré-release tant que `ver`, `get radio` et le battement n’ont pas été vérifiés sur le L1 Pro.
+- **Testée sur le L1 Pro** le 29 novembre 2026 à 20:02 (heure de Paris), console COM25 : `ver` → `st_meteo_V3.1 (Build: 29 Nov 2026)`, `get radio` → `869.6179809,62.5,8,8`, battement `ecoute #germacrisepublic h81 fr-42 … cr=8 cad=off` toutes les 10 s, `tx` → `TX essai texte 99 o flood fr-42` et `TX essai hors-plage 67 o x1`. La release GitHub est passée de pré-release à release normale (Latest).
 - Une première image compilée sous Linux (PlatformIO 6.2.0, SHA-256 `754265f4a8295ab0a973ac584b6f361e74b77a9308612e1d769caffdb2d45d78`, même taille, commit `704f1cc`) a été remplacée par l’image Windows. Les deux diffèrent sur 1 500 octets (52 blocs UF2), écarts attendus entre chaînes de compilation ; même source, mêmes chaînes de version.
 - Aucun changement de comportement radio ou de mesure par rapport à `st_meteo_V3.0`.
 - Retrait de `MyMesh::captureSample()`, qui n'était appelée nulle part.
