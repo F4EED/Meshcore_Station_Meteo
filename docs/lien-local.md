@@ -1,10 +1,26 @@
 # Lien local — Meshcore_Station_Meteo
 
-## Topologie (2026-11-04)
+Contrat entre le client web (`web/`, version 0.0.1) et un nœud MeshCore. Relu sur le code de `main` le 29 novembre 2026 (firmware `st_meteo_V3.0`).
 
-Le pager envoie `mto_now` **par radio**. Le poste branché au navigateur est un **compagnon** MeshCore (USB, souvent Espressif `0x303A`). Ce n’est pas la station. La station répond sur **#germacrisepublic**, flood **`fr-42`**, vers tous les compagnons qui ont ce canal : un `GRP_DATA` de type `0xFF42` (LPP) et un texte de mesure (`GRP_TXT`). Le nom du canal est figé : **#germacrisepublic**. Ouvrir la session **ne renomme pas** les emplacements déjà écrits sur le compagnon.
+## Topologie
 
-Décidé le **2 novembre 2026**. USB, Bluetooth et HTTP portent **les mêmes charges utiles**. Seul l’emballage change. Le client ne reprend pas le `wantConfigId` 69420 de Meshtastic.
+Le poste branché au navigateur est un **compagnon** MeshCore (USB, souvent Espressif `0x303A`). Ce n’est pas la station. La station émet seule, selon sa cadence (toutes les 30 min avec l’image `st_meteo_V3.0` en mode essai), sur **#germacrisepublic**, flood **`fr-42`** : un `GRP_DATA` de type `0xFF42` (LPP) et, en mode essai, une ligne de mesure (`GRP_TXT`). Tout compagnon qui a ce canal, avec le secret hashtag `81f937fdec56c4005a9f78c05f723d05`, reçoit ces trames. Le nom du canal est figé : **#germacrisepublic**. Ouvrir la session **ne renomme pas** les emplacements déjà écrits sur le compagnon.
+
+La station ne répond à aucune demande radio. L’ancienne commande texte `mto_now` (images de novembre 2026 antérieures à `st_meteo_V3.0`) n’existe plus dans le firmware ; le client ignore encore un écho `mto_now` sans mesure.
+
+USB, Bluetooth et HTTP portent **les mêmes charges utiles** (décidé le 2 novembre 2026). Seul l’emballage change. Le client ne reprend pas le `wantConfigId` 69420 de Meshtastic.
+
+### Ce que le firmware implémente
+
+| Partie du contrat | Compagnon MeshCore standard | Station `st_meteo_V3.0` | Simulateur / démonstration |
+| --- | --- | --- | --- |
+| Ouverture (`0x01`, `0x16`, `0x06`, `0x1F`, `0x28`) | oui | Bluetooth seulement, réponses minimales | oui |
+| `0x40` / `0x3F` portée flood, `0x29` variable, `0x20` canal, `0x0B` radio | oui | non | oui |
+| `0x0A` file de messages, `0x1B` données de canal | oui | `0x0A` répond « plus de message » | oui |
+| `0x70` mesure, `0x71`/`0x72` bandes | non | **non** | oui |
+| `0x27` télémétrie | oui (celle du dongle) | non | oui |
+
+La console USB de la station est une console texte (CLI MeshCore), pas une liaison `3C`/`3E`. Le détail des réponses Bluetooth de la station est dans [firmware.md](firmware.md).
 
 ## Transports
 
@@ -27,12 +43,14 @@ Le client envoie, dans l’ordre :
 4. `CMD_GET_CHANNEL` (`0x1F` + index) pour les emplacements `0 .. min(max_channels, 8) - 1`.
 5. `CMD_GET_CUSTOM_VARS` (`0x28`) — lit la variable `region`.
 6. `CMD_GET_DEFAULT_FLOOD_SCOPE` (`0x40`) — ignoré si le firmware répond une erreur.
-7. Mesure, selon le type d’annonce (octet 1 de `PACKET_SELF_INFO`) :
+7. Bandes : `0x71` pour les identifiants 0 à 7. Si la première échoue, les seuils restent locaux. Un compagnon qui ne connaît pas `0x71` ne bloque pas l’écoute radio.
+8. Mesure, selon le type d’annonce (octet 1 de `PACKET_SELF_INFO`) :
    - **capteur** (type 4, la station elle-même sur ce lien) : `0x70`, sinon repli LPP local (plus bas) ;
-   - **compagnon** (tout autre type, le nœud USB du PC) : **pas** de `0x27`. Quatre octets `0x27 00 00 00` sont la télémétrie **du compagnon** (température du micro, souvent autour de 39 °C, reste vide, batterie 0). Ce n’est pas `mto_now`. Le client vide la file avec `CMD_SYNC_NEXT_MESSAGE` (`0x0A`) et n’affiche que le `GRP_DATA` `0xFF42` ou le texte de mesure de la station.
-8. Bandes : `0x71` pour les identifiants 0 à 7. Si la première échoue, les seuils restent locaux. Un compagnon qui ne connaît pas `0x71` ne bloque pas l’écoute radio.
+   - **compagnon** (tout autre type, le nœud USB du PC) : **pas** de `0x27`. Quatre octets `0x27 00 00 00` sont la télémétrie **du compagnon** (température du micro, souvent autour de 39 °C, reste vide, batterie 0). Ce n’est pas la station. Le client vide la file avec `CMD_SYNC_NEXT_MESSAGE` (`0x0A`) et n’affiche que le `GRP_DATA` `0xFF42` ou le texte de mesure de la station.
 
-Pas de dump de contacts. Les poussées `≥ 0x80` (y compris `0x83`, messages en attente) ne font pas échouer la commande en cours. Après `0x83`, le client rappelle `0x0A` jusqu’à `PACKET_NO_MORE_MSGS` (`0x0A`). Il n’écrit pas un nouveau nom sur un emplacement déjà rempli.
+Ensuite, la page Météo relance la mesure toutes les 15 s (sur un compagnon : nouvelle lecture de la file `0x0A`).
+
+Pas de dump de contacts. Les poussées `≥ 0x80` (y compris `0x83`, messages en attente) ne font pas échouer la commande en cours ; une télémétrie `0x8B` ou une trame radio arrivée pendant une autre commande est mise de côté et traitée au sondage suivant. Chaque sondage rappelle `0x0A` jusqu’à `PACKET_NO_MORE_MSGS` (`0x0A`). Le client n’écrit pas un nouveau nom sur un emplacement déjà rempli.
 
 `PACKET_SELF_INFO` : type d’annonce à l’octet 1 (capteur = 4), puissance TX, clé publique 32 octets, latitude/longitude, puis fréquence `MHz × 1000`, bande `kHz × 1000`, SF, CR, nom. Le client affiche fréquence, BW, SF et CR.
 
@@ -55,15 +73,17 @@ Pas de dump de contacts. Les poussées `≥ 0x80` (y compris `0x83`, messages en
 | 0 | `0x20` |
 | 1 | emplacement (usine **1**, pas 0) |
 | 2–33 | nom UTF-8, complété par des zéros. Usine **#germacrisepublic** (figé, ne plus le renommer) |
-| 34–49 | secret 16 octets. Usine : champ clé vide, le client envoie **seize octets à zéro** (hash `0x37`) |
+| 34–49 | secret 16 octets, celui du champ « Clé privée ». Pour la station : **`81f937fdec56c4005a9f78c05f723d05`** |
 
 Réponse `0x00`, ou `0x01`. Le client relit ensuite l’emplacement.
+
+Écart du code actuel : si le champ clé est vide (c’est la valeur d’usine du client, et le bouton « Rétablir #germacrisepublic » le vide), le client envoie **seize octets à zéro** (hash `0x37`) au lieu du secret hashtag. Le compagnon ne déchiffre alors pas les trames de la station. Il faut coller le secret dans le champ.
 
 ### Région — variable `region`, pas une clé inventée
 
 `CMD_SET_CUSTOM_VAR` (`0x29`) + ASCII `region:fr-42` (sans zéro final).
 
-Le firmware **doit** retenir ce nom. Flood d’usine **`fr-42`**. Canal **#germacrisepublic** sans clé. Le secret du canal **n’est pas** la clé de transport de la région. Cette commande n’est envoyée que si l’utilisateur enregistre la région : la connexion ne réécrit pas la région déjà en mémoire.
+Le compagnon retient ce nom. Flood d’usine **`fr-42`**. Le secret du canal **n’est pas** la clé de transport de la région. Cette commande n’est envoyée que si l’utilisateur enregistre la région : la connexion ne réécrit pas la région déjà en mémoire.
 
 Clé de transport seulement si l’opérateur en colle une (32 hex) :
 
@@ -85,17 +105,17 @@ PIRE sous 27 dBm : contrainte du firmware, le client n’envoie pas une puissanc
 
 ## Mesures vues par un compagnon
 
-`mto_now` n’est pas une sonde du nœud USB. C’est la réponse radio de la station, flood **`fr-42`**, canal **#germacrisepublic**, lue par chaque compagnon qui a le secret vide.
+Les mesures ne viennent pas d’une sonde du nœud USB. Ce sont les trames radio de la station, flood **`fr-42`**, canal **#germacrisepublic**, lues par chaque compagnon qui a le secret hashtag `81f937fdec56c4005a9f78c05f723d05`.
 
-Le client récupère la file avec `0x0A`. Trois réponses utiles :
+Le client récupère la file avec `0x0A` (16 messages au plus par sondage, 2 s d’attente par message). Trois réponses utiles :
 
 | Code | Contenu |
 | --- | --- |
 | `0x1B` | `PACKET_CHANNEL_DATA_RECV`. Octet 1 SNR×4, 2 octets réservés, index de canal, longueur de chemin, `data_type` uint16 petit-boutiste, longueur, puis charge. On ne garde que `data_type` **`0xFF42`**. La charge est du CayenneLPP **×1** sur le type 100 (pas ÷100). |
-| `0x11` / `0x08` | Texte de canal, version 3 ou ancienne. Le corps suit `F4EED-Meteo: …`. On garde cette ligne. Un écho `mto_now` sans mesures est ignoré. |
+| `0x11` / `0x08` | Texte de canal, version 3 ou ancienne. La station écrit `St Met GMC1 gest. crise: …`. Un écho `mto_now` sans mesures est ignoré. |
 | `0x0A` | Plus de message. On s’arrête. La dernière mesure affichée reste en place. |
 
-Le `GRP_TXT` (firmware `135d901`) est une ligne courte. Les libellés reconnus, avec un espace ou un `=` devant le nombre :
+Le `GRP_TXT` de mesure de la station (`formatMeteoLine`, mode essai seulement) contient `T`, `HR`, `P`, `rosée`, `ressenti`, `gel`, `feu`, `fumée`. Le client sait lire davantage de libellés. Avec un espace ou un `=` devant le nombre :
 
 | Libellé | Grandeur |
 | --- | --- |
@@ -111,9 +131,10 @@ Le `GRP_TXT` (firmware `135d901`) est une ligne courte. Les libellés reconnus, 
 
 `RH 55` n’est pas ignoré : ce n’est pas le mot `HR`. Une ligne qui ne contient que `T` et `P` laisse les autres cases vides. Dès que `RH`, `gaz`, `iaq`, `eco2` ou `batterie` sont écrits, ils s’affichent.
 
+Expéditeur : le texte avant `: ` n’est pris comme expéditeur que s’il ne contient pas d’espace. Un expéditeur qui contient `f4eed` ou `meteo` suffit avec une seule grandeur ; sinon il faut au moins trois grandeurs. Le nom de la station (`St Met GMC1 gest. crise`) contient des espaces : ses lignes passent par la règle des trois grandeurs, ce qui est toujours le cas.
+
 ```text
-F4EED-Meteo: T 15.0 HR 55.0 P 1013.2 rosée 6.0 ressenti 14.1 gel 0 feu 2 fumée 0
-F4EED-Meteo: T 15.0 RH 55.0 P 1013.2 gaz 50000 iaq 42 eco2 568 batterie 3.9
+St Met GMC1 gest. crise: T 15.0 HR 55.0 P 1013.2 rosée 6.0 ressenti 14.1 gel 0 feu 2 fumée 0
 ```
 
 Carte LPP `0xFF42`, et la même charge dans une télémétrie `0x8B`. Chaque type est lu seul : l’absence d’humidité ne jette pas le gaz, l’IAQ, l’eCO2 ni la batterie. Le type 100 est un entier non signé, échelle ×1. L’humidité tient sur un octet (×2). Si cette lecture perd l’humidité alors que la pression est là, on réessaie le type 104 sur deux octets.
@@ -130,6 +151,8 @@ Carte LPP `0xFF42`, et la même charge dans une télémétrie `0x8B`. Chaque typ
 Le ressenti a un type LPP (103, canal 8) : il est affiché et, quand le client encode un LPP, il est écrit. Le point de rosée (canal 7), le gel (4) et le feu (5) aussi. La fumée part sur le canal 6. À l’écran, la valeur reçue prime sur le calcul local.
 
 ### Trame station `0x70` (lien direct capteur)
+
+Extension prévue pour un lien direct avec la station. Seuls le simulateur et la démonstration du client y répondent ; le firmware `st_meteo_V3.0` ne l’implémente pas.
 
 Requête : un octet `0x70`.
 
@@ -157,7 +180,7 @@ Si `0x70` répond `0x01` / code 1, le client continue sans erreur fatale.
 
 ### Repli LPP — seulement si le lien est la station
 
-`CMD_SEND_TELEMETRY_REQ` (`0x27 00 00 00`, exactement 4 octets) demande la télémétrie **du nœud branché**. Sur un compagnon, c’est le micro du dongle, pas la station : le client **ne l’envoie pas**. Il ne l’envoie que si l’annonce est de type capteur (4), et seulement après un échec de `0x70`.
+`CMD_SEND_TELEMETRY_REQ` (`0x27 00 00 00`, exactement 4 octets) demande la télémétrie **du nœud branché**. Sur un compagnon, c’est le micro du dongle, pas la station : le client **ne l’envoie pas**. Il ne l’envoie que si l’annonce est de type capteur (4), et seulement après un échec de `0x70`. Le Bluetooth de la station `st_meteo_V3.0` annonce bien le type 4 mais ne répond ni à `0x70` ni à `0x27` : chaque demande attend 5 s, puis la page reste sans mesure.
 
 Réponse `0x8B`, octet réservé, 6 octets de préfixe de clé, puis CayenneLPP (gros-boutiste). Même carte que le `0xFF42` : type 100 **×1**, rosée canal 7, ressenti canal 8, indices canaux 4 à 6. La température du canal 1, sans humidité sur le canal 2, n’est pas l’air. L’altitude LPP est ignorée.
 
@@ -167,11 +190,13 @@ Sans eCO2 dans la trame mais avec un IAQ, le client affiche `400 + IAQ × 4` et 
 
 ## Bandes — `0x71` / `0x72`
 
-Huit bandes, dans cet ordre : température, humidité, pression, gaz, IAQ, eCO2, gel/verglas, incendie.
+Comme `0x70`, ces commandes ne sont implémentées que par le simulateur. Sur la station, les bandes se lisent et s’écrivent par la commande texte `bands` (console USB, ou CLI Bluetooth `0x42` utilisé par MC-Conf_MTO).
+
+Huit bandes, dans cet ordre : température, humidité, pression, gaz, IAQ, eCO2, gel/verglas, incendie. Le firmware en a neuf (la fumée en plus).
 
 Chaque bande : `mean`, `low`, `high`, `veryLow`, `warnLow`, `warnHigh`, `veryHigh`, float32. Un seuil absent est le NaN canonique `0x7FC00000` (petit-boutiste).
 
-Usine (vide = seuil absent) :
+Usine **du client web** (`web/src/weather/factory.ts`, vide = seuil absent). Les valeurs d’usine du firmware sont différentes pour l’humidité, la pression, le gaz, l’IAQ, l’eCO2, le gel et le feu (tableau dans le README racine) :
 
 | Grandeur | mean | low | high | veryLow | warnLow | warnHigh | veryHigh |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -188,7 +213,7 @@ Lecture : `0x71` + id (0–7). Réponse `0x71` + id + 28 octets. Écriture : `0x
 
 Pastilles : rouge sur `veryLow` / `veryHigh`, orange sur `warnLow` / `warnHigh`. Si l’alerte n’est pas définie, mini/maxi servent d’orange. Température, humidité et pression des deux côtés. IAQ, eCO2, gaz, gel et feu : seul le haut est pire (une valeur basse de gaz n’allume pas la pastille).
 
-La cadence radio (choc 300 s, hors `[low, high]` 3600 s, sinon créneau 06:00 / 12:00 / 18:00) reste celle des **six** grandeurs STMET. Gel et feu sont persistés pour l’affichage ; le firmware peut les ignorer pour l’intervalle d’envoi.
+Ces pastilles utilisent les bandes enregistrées dans le navigateur. Dans le firmware, la cadence (choc 300 s, hors `[low, high]` 3600 s, sinon créneau 06:00 / 12:00 / 18:00 ; délai fixe de 1 800 s en mode essai) tient compte des neuf bandes, indices compris.
 
 ## Indices affichés
 
@@ -216,4 +241,4 @@ Fumée : `borne((IAQ − 100) / 200 × 100)`, canal LPP 6. Le bandeau « fumée 
 
 ## Simulateur
 
-`web/` contient le même comportement dans `src/link/firmware-sim.ts`. `npm run mock` l’expose en HTTP sur le port 5174. La démonstration du navigateur l’utilise sans réseau. Ce n’est pas le firmware de la carte : c’est la référence du dialogue.
+`web/src/link/firmware-sim.ts` simule un nœud capteur (type 4) qui répond à tout ce contrat, y compris `0x70`–`0x72`. `npm run mock` l’expose en HTTP sur le port 5174. La démonstration du navigateur l’utilise sans réseau. Ce n’est pas le firmware de la carte : c’est la référence du dialogue côté client.
