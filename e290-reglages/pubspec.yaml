@@ -1,0 +1,28 @@
+name: e290_reglages
+description: "Réglage du compagnon Vision Master E290 par Bluetooth."
+publish_to: 'none'
+
+# Seule source du numéro. L’écran lit ce couple via package_info_plus.
+# Le nombre après + est le versionCode Android : il ne redescend jamais.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_blue_plus: ^2.3.14
+  geolocator: ^13.0.4
+  permission_handler: ^12.0.1
+  shared_preferences: ^2.5.3
+  package_info_plus: ^8.3.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

@@ -2,11 +2,11 @@
 
 Réglages de la station météo MeshCore, par Bluetooth. Appli Flutter pour Android, identifiant `com.meshcore.station_reglages`. Elle parle directement à la **station** (pas à un compagnon). Elle ne remplace pas **Meteo-MC** : les courbes restent dans cette autre appli, branchée sur un compagnon.
 
-APK prêt à installer : `MC-Conf_MTO-1.1.0.apk` sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0).
+APK prêts à installer : `MC-Conf_MTO-1.2.0.apk` sur la pré-release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0) (pas encore testé sur téléphone), et `MC-Conf_MTO-1.1.1.apk` sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1).
 
 ## Version
 
-La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.1.1+3`. L’APK `1.1.1` est publié sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) (SHA-256 `5e55fc55c33c541d7118d1bbf68d5481894f1a5a83a3baceee0338776f216f8e`) ; il se reconstruit avec `flutter build apk --release` (section Compiler).
+La seule source du numéro est la ligne `version` de `pubspec.yaml`. Aujourd’hui : `1.2.0+4`. Le `versionCode` 3 étant déjà pris par la 1.1.1 publiée, la 1.2.0 (préparée sur GMC-Poste-maitre en `1.2.0+3`) est passée à `+4`. L’APK se reconstruit avec `flutter build apk --release` (section Compiler).
 
 Le nombre avant `+` s’affiche sous le titre **MC-Conf MTO**. Le nombre après `+` est le `versionCode` Android. Il augmente à chaque paquet installé par-dessus le précédent, et il ne redescend pas. L’écran lit le paquet installé (`package_info_plus`) ; il n’y a pas de seconde copie du numéro dans le code Dart.
 
@@ -37,6 +37,10 @@ Toutes les lectures et écritures passent par le CLI de la station, encapsulé d
 | Annonces | **Enregistrer**, **Locale**, **Flood**, **Mesure** | `set advert.interval`, `set flood.advert.interval` ; `advert.zerohop`, `advert`, `tx` |
 | Copies | **Sauver**, **Rappeler**, supprimer | Une copie garde nom, position, radio, puissance, duty cycle, CAD, intervalles et bandes sur le téléphone (pas le mot de passe, pas l’horloge). **Rappeler** remplit le formulaire et, si la liaison est ouverte, renvoie toutes les commandes |
 | Bandes | **Enregistrer** par bande | `bands <nom> moy low high veryLow warnLow warnHigh veryHigh` |
+
+## Compagnon Vision Master E290 (1.2.0)
+
+À la connexion, l’appli envoie aussi `affiche`. Si l’appareil répond `large` ou `complet`, c’est le compagnon e-ink E290 ([docs/compagnon-e290.md](../docs/compagnon-e290.md)) et pas la station : l’écran ne montre alors qu’une section **Écran**, avec **Grand** (`affiche large`) et **Complet** (`affiche complet`), plus la réponse de `ver`. Les sections Horloge, Station, Radio, Annonces, Copies et Bandes sont masquées. Avec la station, rien ne change (`affiche` n’y est pas reconnu). L’appli dédiée au compagnon est **MC-Conf E290** ([e290-reglages/README.md](../e290-reglages/README.md)).
 
 ## Ce que la station garde
 

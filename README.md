@@ -9,11 +9,12 @@ Ce README donne la vue d’ensemble. Le détail est dans le dossier [`docs/`](do
 | Pièce | Version | Où |
 | --- | --- | --- |
 | Firmware de la carte | `st_meteo_V3.1` (compilé le 29 nov 2026) | `firmware/`, image `firmware/releases/st_meteo_V3.1.uf2` |
-| Appli Android de réglage **MC-Conf_MTO** | `1.1.1+3` (APK publié) | `station-reglages/` |
+| Appli Android de réglage **MC-Conf_MTO** | `1.2.0+4` (pré-release, non testée sur téléphone ; dernière release : `1.1.1+3`) | `station-reglages/` |
+| Appli Android **MC-Conf E290** (réglages du compagnon e-ink) | `1.0.0+1` (pré-release, non validée sur téléphone) | `e290-reglages/` |
 | Appli Android de courbes **Meteo-MC** | `99.0.5+31` | APK sur la release seulement, code hors de ce dépôt |
 | Compagnon e-ink **Vision Master E290** | `e290_meteo_V0.0.1` (pré-release, non testée sur carte) | `firmware/companion/`, images `firmware/releases/e290_meteo_V0.0.1*.bin`, [docs/compagnon-e290.md](docs/compagnon-e290.md) |
 
-Chaque composant a son tag Git : [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) pour le firmware, [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) pour l’appli de réglage. L’APK `MC-Conf_MTO-1.1.1.apk` est sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) ; `Meteo-MC-99.0.5.apk` et l’ancien `MC-Conf_MTO-1.1.0.apk` restent sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0). L’image `st_meteo_V3.1` a été testée sur le L1 Pro le 29 novembre 2026 ([docs/flash-l1-pro.md](docs/flash-l1-pro.md)). Le compagnon e-ink a sa pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), elle aussi non testée sur carte. L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
+Chaque composant a son tag Git : [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) pour le firmware, [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) pour l’appli de réglage. L’APK `MC-Conf_MTO-1.1.1.apk` est sur la release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) ; `Meteo-MC-99.0.5.apk` et l’ancien `MC-Conf_MTO-1.1.0.apk` restent sur la release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0). L’image `st_meteo_V3.1` a été testée sur le L1 Pro le 29 novembre 2026 ([docs/flash-l1-pro.md](docs/flash-l1-pro.md)). MC-Conf_MTO 1.2.0 et MC-Conf E290 1.0.0 sont en pré-release : [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0) et [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0). Le compagnon e-ink a sa pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1), elle aussi non testée sur carte. L’historique des versions est dans [CHANGELOG.md](CHANGELOG.md).
 
 **Important :** l’image `st_meteo_V3.1` publiée est compilée en **mode essai** (`STATION_TEST_TX`), par choix assumé de F4EED pour le moment. Elle émet toutes les **30 minutes**, quel que soit l’état de la mesure. La cadence « intelligente » (créneaux, hors plage, choc) est dans le code mais ne choisit pas encore le délai. Voir [Cadence](#cadence).
 
@@ -40,6 +41,7 @@ La station ne parle qu’à la radio. Les mesures se lisent sur un **compagnon**
 | `scripts/` | `build.sh` (clone MeshCore, compile, produit l’UF2), `build-companion.sh` (compagnon E290) et `test.sh` (tests C++ sur PC) |
 | `test/` | `test_station.cpp` : IAQ, indices, cadence, LPP, bandes, hash de canal ; `test_companion.cpp` : carnet des capteurs du compagnon |
 | `station-reglages/` | Appli Flutter **MC-Conf_MTO** ([station-reglages/README.md](station-reglages/README.md)) |
+| `e290-reglages/` | Appli Flutter **MC-Conf E290**, réglages du compagnon e-ink ([e290-reglages/README.md](e290-reglages/README.md)) |
 | `docs/` | Documentation détaillée et captures d’écran (`docs/ecrans/`) |
 
 ## Matériel
@@ -240,6 +242,8 @@ Le mot de passe d’administration compilé est `meteo` (`ADMIN_PASSWORD`). À c
 | `st_meteo_V3.1.uf2` (723 968 octets) | `firmware/releases/`, tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1) | Image du L1 Pro, compilée sous Windows, testée sur carte le 29 nov 2026 | `380891c31d7a9528ca023ea26a5e0f1a8035cae14e0f01caaf294785e90eca53` |
 | `e290_meteo_V0.0.1-complet.bin` (1 342 624 octets) | `firmware/releases/`, pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290_meteo_V0.0.1) | Compagnon Vision Master E290, image complète à écrire en `0x0`, non testée sur carte | `7676848f7112ed01b993dfb7746f4f551c4f1b21b4c8e9e676ae2bd21219ed12` |
 | `e290_meteo_V0.0.1.bin` (1 277 088 octets) | idem | Appli seule, à écrire en `0x10000` | `bc11cc4482685ad1bd9c1cc92e2cd26e46ba461ad242a92642eb1d4c2c4b02b2` |
+| `MC-Conf_MTO-1.2.0.apk` (50 761 649 octets) | pré-release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0) | Réglages Bluetooth de la station, et écran du compagnon E290 ; non testée sur téléphone | `8dcd2c4d8e5b6d1d376a4c10d15dc0a56a3da38e7e28d71b859c0079892af241` |
+| `MC-Conf_E290-1.0.0.apk` (50 745 297 octets) | pré-release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0) | Réglages du compagnon E290, `com.meshcore.e290_reglages` | `1059f9c3301a020cb927c4014b7b9f34d286819d367b09174b1404b45ee1057a` |
 | `MC-Conf_MTO-1.1.1.apk` | release [MC-Conf_MTO-1.1.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.1.1) | Réglages Bluetooth, `com.meshcore.station_reglages` | `5e55fc55c33c541d7118d1bbf68d5481894f1a5a83a3baceee0338776f216f8e` |
 | `Meteo-MC-99.0.5.apk` | release [st_meteo_V3.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.0) | Courbes, `com.meshcore.meshcore_meteo` | `e53b4740a58ffb05289dcc0cb8d0ba22abda5959bc77bd109528c6cfa4c0a146` |
 
@@ -267,6 +271,7 @@ Résumé : double appui rapide sur reset, copier `st_meteo_V3.1.uf2` sur le volu
 | Appli | Plateforme | Ce qu’elle fait | Doc |
 | --- | --- | --- | --- |
 | MC-Conf_MTO | Android | Se connecte en Bluetooth à la **station** pendant ses 10 min, lit et envoie les réglages par le CLI, pousse l’heure du téléphone | [station-reglages/README.md](station-reglages/README.md) |
+| MC-Conf E290 | Android | Se connecte en Bluetooth au **compagnon E290** pendant ses 10 min : écran simple ou complet, horloge, identité, radio, annonces | [e290-reglages/README.md](e290-reglages/README.md) |
 | Meteo-MC | Android | Copie de [meshcore-open](https://github.com/zjs81/meshcore-open) avec un écran **Station météo** : enregistre les trames `0xFF42` reçues par un compagnon et trace les courbes | APK de la release |
 
 <p>
@@ -293,6 +298,7 @@ Ces comportements sont voulus pour le moment :
 | [docs/indices.md](docs/indices.md) | Formules des indices, de l’IAQ et de l’eCO2 |
 | [docs/compagnon-e290.md](docs/compagnon-e290.md) | Compagnon e-ink Vision Master E290 : écrans, boutons, images, flash |
 | [station-reglages/README.md](station-reglages/README.md) | MC-Conf_MTO |
+| [e290-reglages/README.md](e290-reglages/README.md) | MC-Conf E290 |
 | [CHANGELOG.md](CHANGELOG.md) | Historique des versions |
 
 ## Licence

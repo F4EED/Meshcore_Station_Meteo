@@ -2,6 +2,23 @@
 
 Reconstitué à partir de l’historique Git de `main` et des releases GitHub. Dates en heure de Paris.
 
+## MC-Conf_MTO 1.2.0+4 et MC-Conf E290 1.0.0+1 — 29 novembre 2026
+
+Préparées sur GMC-Poste-maitre par l’agent Cursor « Firmware Heltec E290 » (checkout `C:\Apps\Meshcore_Station_Meteo_3`, non commité), puis rejouées sur `main`. APK construits sous Windows (`flutter build apk --release`), signés avec la clé debug du poste (la même que MC-Conf_MTO 1.1.0 et 1.1.1).
+
+**MC-Conf_MTO 1.2.0+4** — pré-release [MC-Conf_MTO-1.2.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/MC-Conf_MTO-1.2.0), **non testée sur téléphone**.
+
+- `MC-Conf_MTO-1.2.0.apk` : 50 761 649 octets, SHA-256 `8dcd2c4d8e5b6d1d376a4c10d15dc0a56a3da38e7e28d71b859c0079892af241`, versionCode 4.
+- À la connexion, envoie `affiche`. Si l’appareil répond `large` ou `complet` (compagnon E290), seule la section **Écran** (Grand / Complet) s’affiche, avec `ver`. Avec la station, rien ne change.
+- Préparée en `1.2.0+3` ; passée à `+4` car le versionCode 3 est pris par la 1.1.1 publiée.
+- Le test `test/widget_test.dart` (modèle Flutter « compteur », qui cherche `MyApp`) échoue déjà depuis la 1.1.0 ; non corrigé ici.
+
+**MC-Conf E290 1.0.0+1** — pré-release [e290-reglages-1.0.0](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/e290-reglages-1.0.0), **non validée de bout en bout sur téléphone**.
+
+- `MC-Conf_E290-1.0.0.apk` : 50 745 297 octets, SHA-256 `1059f9c3301a020cb927c4014b7b9f34d286819d367b09174b1404b45ee1057a`, identifiant `com.meshcore.e290_reglages`, versionCode 1.
+- Réglages du compagnon e-ink : écran simple (`affiche large`, choix de départ) ou complet (`affiche complet`), horloge, identité, radio, annonces, copies sur le téléphone. Code dans `e290-reglages/`.
+- `flutter test` : 2 tests passés. Une version identique a été installée sur le téléphone le 29 novembre vers 13:30 ; la liaison échouait alors côté firmware (« Unknown command »), corrigé dans le firmware flashé à 14:02, sans nouvel essai complet depuis.
+
 ## Firmware `st_meteo_V3.1` — 29 novembre 2026
 
 Tag [st_meteo_V3.1](https://github.com/F4EED/Meshcore_Station_Meteo/releases/tag/st_meteo_V3.1).
@@ -23,7 +40,7 @@ Pré-release [e290_meteo_V0.0.1](https://github.com/F4EED/Meshcore_Station_Meteo
 - Images compilées sous Windows depuis `main` (PlatformIO 6.1.19, MeshCore `81dbae59`) : `e290_meteo_V0.0.1-complet.bin` (0x0), 1 342 624 octets, SHA-256 `7676848f7112ed01b993dfb7746f4f551c4f1b21b4c8e9e676ae2bd21219ed12` ; `e290_meteo_V0.0.1.bin` (0x10000), 1 277 088 octets, SHA-256 `bc11cc4482685ad1bd9c1cc92e2cd26e46ba461ad242a92642eb1d4c2c4b02b2`.
 - `build-companion.sh` produit maintenant aussi l’image complète (`esptool merge_bin`) et copie les deux images dans `firmware/releases/`.
 - L’image flashée sur la carte le 29 novembre à 14:02 vient des mêmes sources ; elle ne diffère que par l’heure de compilation et les empreintes embarquées.
-- L’appli MC-Conf E290 (`e290-reglages`, 1.0.0+1) n’est pas encore versionnée.
+- L’appli MC-Conf E290 est versionnée à part (voir ci-dessus).
 
 ## MC-Conf_MTO 1.1.1+3 — 29 novembre 2026
 

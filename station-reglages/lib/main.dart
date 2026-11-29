@@ -141,6 +141,7 @@ class _SetupPageState extends State<SetupPage> {
   bool _busy = false;
   bool _cad = false;
   bool _loaded = false;
+  String _face = '';
 
   @override
   void initState() {
@@ -233,6 +234,7 @@ class _SetupPageState extends State<SetupPage> {
         setState(() {
           _peer = '';
           _stationVer = '';
+          _face = '';
           _status = 'Bluetooth fermé. La station est libre.';
         });
       });
@@ -261,7 +263,9 @@ class _SetupPageState extends State<SetupPage> {
       await _send(Uint8List.fromList([1, 1, 0, 0, 0, 0, 0, 0, ...'ReglageStation'.codeUnits, 0]));
       setState(() => _status = 'Lecture des valeurs actuelles…');
       await _reload();
-      if (mounted) setState(() => _status = 'Valeurs actuelles lues sur la station.');
+      if (mounted) {
+        setState(() => _status = _face.isNotEmpty ? 'Compagnon relié. L’écran se règle ici.' : 'Valeurs actuelles lues sur la station.');
+      }
     } catch (error) {
       final link = _link;
       _link = null;
@@ -325,6 +329,13 @@ class _SetupPageState extends State<SetupPage> {
     return text;
   }
 
+  Future<void> _setFace(String mode) async {
+    final reply = await _cli('affiche $mode');
+    final text = reply.startsWith('> ') ? reply.substring(2).trim() : reply.trim();
+    if (text == 'large' || text == 'complet') _face = text;
+    _note = text;
+  }
+
   Future<void> _reload() async {
     final clockWait = _wait((frame) => frame.isNotEmpty && frame[0] == 9 && frame.length >= 5);
     await _send(Uint8List.fromList([5]));
@@ -333,6 +344,23 @@ class _SetupPageState extends State<SetupPage> {
     final at = DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true).toLocal();
     String two(int n) => n.toString().padLeft(2, '0');
     _clock = '${two(at.day)}/${two(at.month)}/${at.year} ${two(at.hour)}:${two(at.minute)}:${two(at.second)}';
+    String face = '';
+    try {
+      final reply = await _cli('affiche');
+      final text = reply.startsWith('> ') ? reply.substring(2).trim() : reply.trim();
+      if (text == 'large' || text == 'complet') face = text;
+    } catch (_) {}
+    _face = face;
+    if (face.isNotEmpty) {
+      try {
+        _stationVer = _valueOf(await _cli('ver'));
+      } catch (_) {
+        _stationVer = '';
+      }
+      _loaded = true;
+      if (mounted) setState(() {});
+      return;
+    }
     _name.text = _valueOf(await _cli('get name'));
     _lat.text = _valueOf(await _cli('get lat'));
     _lon.text = _valueOf(await _cli('get lon'));
@@ -696,6 +724,28 @@ class _SetupPageState extends State<SetupPage> {
               ),
             ),
             const SizedBox(height: 12),
+            if (_face.isNotEmpty)
+              _section('Écran', [
+                Text(
+                  _face == 'large'
+                      ? 'Grand : valeurs en gros, flèche après chaque mesure, sans la courbe.'
+                      : 'Complet : tableau détaillé et courbe des dernières heures.',
+                  style: const TextStyle(fontSize: 13, height: 1.35, color: _ink),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    _face == 'large'
+                        ? const FilledButton(onPressed: null, child: Text('Grand'))
+                        : OutlinedButton(onPressed: _busy ? null : () => _run(() => _setFace('large')), child: const Text('Grand')),
+                    _face == 'complet'
+                        ? const FilledButton(onPressed: null, child: Text('Complet'))
+                        : OutlinedButton(onPressed: _busy ? null : () => _run(() => _setFace('complet')), child: const Text('Complet')),
+                  ],
+                ),
+              ]),
+            if (_face.isEmpty) ...[
             _section('Horloge', [
               Text(_clock, style: const TextStyle(fontFamily: 'monospace', fontSize: 18, fontWeight: FontWeight.w600, color: _ink)),
               Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _setClock, child: const Text('Heure du téléphone'))),
@@ -778,6 +828,7 @@ class _SetupPageState extends State<SetupPage> {
                 ),
               ],
             ]),
+            ],
             if (_note.isNotEmpty)
               Container(
                 width: double.infinity,
